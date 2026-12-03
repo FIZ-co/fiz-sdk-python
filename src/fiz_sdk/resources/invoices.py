@@ -12,6 +12,7 @@ from ..generated.schemas import (
     CreateScheduledInvoiceDto,
     DeleteInvoiceResponseDto,
     DownloadInvoicePdfResponseDto,
+    InvoiceEmailDeliveryDto,
     InvoiceListItemResponseDto,
     InvoiceResponseDto,
     InvoicesControllerFindAllQuery,
@@ -22,6 +23,8 @@ from ..generated.schemas import (
     PayInvoiceResponseDto,
     ScheduledInvoiceResponseDto,
     ScheduledInvoicesControllerFindAllQuery,
+    SendInvoiceEmailDto,
+    SendInvoiceEmailResponseDto,
     UpdateInvoiceDto,
     UpdateScheduledInvoiceDto,
 )
@@ -101,6 +104,33 @@ class Invoices(Resource):
     ) -> CancelInvoiceResponseDto:
         """Cancels an issued document and reports it to the AT. **Fiscal and irreversible.**"""
         return self._client.call("InvoicesController_cancel", path={"id": id}, body=body, **options)
+
+    def send_email(
+        self,
+        id: str,
+        body: SendInvoiceEmailDto | None = None,
+        **options: Unpack[RequestOptions],
+    ) -> SendInvoiceEmailResponseDto:
+        """Emails an issued or paid document to its customer, as the app's Send button does,
+        with a copy to the company. Without `customerEmail` it goes to the address on the
+        document or, failing that, on the customer record. **An email cannot be recalled**:
+        confirm the recipients first. The same document cannot go to the same address again
+        within 60 seconds (`FizRateLimitError`, code `EMAIL_RATE_LIMITED`). Not available with
+        a sandbox key. `deliveries` lists what was recorded for this send; an address missing
+        from it is not proof the email did not go out, so check `list_emails` before sending
+        again."""
+        return self._client.call(
+            "InvoicesController_sendEmail",
+            path={"id": id},
+            body=body if body is not None else {},
+            **options,
+        )
+
+    def list_emails(
+        self, id: str, **options: Unpack[RequestOptions]
+    ) -> builtins.list[InvoiceEmailDeliveryDto]:
+        """Every email sent with the document, newest first, with its delivery status."""
+        return self._client.call("InvoicesController_getEmails", path={"id": id}, **options)
 
     def pdf(
         self,

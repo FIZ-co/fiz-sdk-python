@@ -94,7 +94,7 @@ draft and saves its PDF, and a second run with `--issue` issues that draft.
 
 | | |
 |---|---|
-| `fiz.invoices` | invoices, simplified invoices, invoice-receipts: `create`, `list`, `list_all`, `retrieve`, `update`, `delete`, `issue`, `pay`, `cancel`, `pdf`, `download_pdf` |
+| `fiz.invoices` | invoices, simplified invoices, invoice-receipts: `create`, `list`, `list_all`, `retrieve`, `update`, `delete`, `issue`, `pay`, `cancel`, `pdf`, `download_pdf`, `send_email`, `list_emails` |
 | `fiz.credit_notes` | full or per-line credit notes (issued at once unless `"issue": False`) |
 | `fiz.recurring_invoices` | invoices FIZ issues on a schedule |
 | `fiz.proposals` | pro formas (no fiscal effect) |

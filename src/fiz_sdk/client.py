@@ -282,7 +282,11 @@ class FizClient(TypedCalls):
                 # Waiting less than the server asked would only earn another refusal.
                 or (retry_after is not None and retry_after > MAX_RETRY_AFTER)
                 or not _should_retry(
-                    response.status_code, operation.method, idempotency_key, retry_after
+                    response.status_code,
+                    operation.method,
+                    idempotency_key,
+                    retry_after,
+                    api_error.code,
                 )
             ):
                 raise api_error
@@ -369,11 +373,18 @@ class FizClient(TypedCalls):
 
 
 def _should_retry(
-    status: int, method: str, idempotency_key: str | None, retry_after: float | None
+    status: int,
+    method: str,
+    idempotency_key: str | None,
+    retry_after: float | None,
+    code: str | None,
 ) -> bool:
     """Which failed responses are retried, following the API's idempotency rules:
 
-    - 429: refused before the request ran.
+    - 429: refused before the request ran (a rate limit in front of the API). A 429 that
+      carries a `code` is the API's own answer to this request (EMAIL_RATE_LIMITED: the
+      document went to that address moments ago), so it is raised: on a keyed write the key
+      is already spent, and a repeat would only turn it into a 409.
     - 409 with Retry-After on a keyed write: the first attempt is still running; the same
       key returns its result once done. A 409 without Retry-After means the outcome is
       unknown and must not be retried blindly.
@@ -381,7 +392,7 @@ def _should_retry(
       spent; retrying would only answer 409.
     """
     if status == 429:
-        return True
+        return code is None
     if status == 409:
         return idempotency_key is not None and retry_after is not None
     if status in (502, 503, 504):
