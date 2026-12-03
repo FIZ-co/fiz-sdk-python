@@ -186,6 +186,17 @@
         }
       ]
     },
+    "InvoicesController_getEmails": {
+      "method": "invoices.list_emails",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "param": "id"
+        }
+      ]
+    },
     "InvoicesController_getPdf": {
       "method": "invoices.pdf",
       "params": [
@@ -231,6 +242,22 @@
           "name": "body",
           "in": "body",
           "required": true
+        }
+      ]
+    },
+    "InvoicesController_sendEmail": {
+      "method": "invoices.send_email",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "param": "id"
+        },
+        {
+          "name": "body",
+          "in": "body",
+          "required": false
         }
       ]
     },

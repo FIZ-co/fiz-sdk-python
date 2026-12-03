@@ -16,6 +16,7 @@ __all__ = [
     "CancelInvoiceDto",
     "CancelInvoiceResponseDto",
     "CheckTemplateDto",
+    "ClientPaymentReminderKind",
     "CompanyResponseDto",
     "CompanyVatSettingsDto",
     "CreateCreditNoteDto",
@@ -40,6 +41,9 @@ __all__ = [
     "DownloadInvoicePdfResponseDto",
     "DownloadProposalPdfResponseDto",
     "DownloadTransportDocumentPdfResponseDto",
+    "EmailDeliveryStatus",
+    "EmailFailureCategory",
+    "EmailRecipientType",
     "ErrorResponseDto",
     "ExpenseCategorizationDto",
     "ExpenseEfaturaConflictDto",
@@ -55,11 +59,14 @@ __all__ = [
     "ExportsControllerExportSaftPtQuery",
     "GetSeriesResponseDto",
     "InstallationDto",
+    "InvoiceEmailDeliveryDto",
     "InvoiceItemDto",
     "InvoiceItemResponseDto",
     "InvoiceListItemResponseDto",
     "InvoiceListItemResponseDtoCustomer",
     "InvoiceListItemResponseDtoCustomerData",
+    "InvoiceListItemResponseDtoOnlinePayment",
+    "InvoiceListItemResponseDtoOnlinePaymentMultibanco",
     "InvoiceListItemResponseDtoSummary",
     "InvoicePaymentInputDto",
     "InvoiceResponseDto",
@@ -73,6 +80,8 @@ __all__ = [
     "InvoiceResponseDtoItemsItemAdvanceRef",
     "InvoiceResponseDtoItemsItemData",
     "InvoiceResponseDtoItemsItemMeta",
+    "InvoiceResponseDtoOnlinePayment",
+    "InvoiceResponseDtoOnlinePaymentMultibanco",
     "InvoiceResponseDtoPayment",
     "InvoiceResponseDtoQrCode",
     "InvoiceResponseDtoSeries",
@@ -109,6 +118,8 @@ __all__ = [
     "RelatedDocumentDto",
     "ScheduledInvoiceResponseDto",
     "ScheduledInvoicesControllerFindAllQuery",
+    "SendInvoiceEmailDto",
+    "SendInvoiceEmailResponseDto",
     "SerieEntryResponseDto",
     "SeriesDto",
     "SyncWithAtDto",
@@ -330,6 +341,13 @@ class CheckTemplateDto(TypedDict):
     """Starter; sets the kind, the paper and whether the template is fiscal"""
     contractVersion: NotRequired[ReadOnly[float]]
     """Data contract version the template was made for"""
+
+
+class ClientPaymentReminderKind(TypedDict):
+    """Set on an overdue payment reminder sent to the customer (FIRST: three days after the due
+    date; REPEAT: after the company said the payment did not arrive); null on a send of the
+    document
+    """
 
 
 class CompanyVatSettingsDto(TypedDict):
@@ -834,7 +852,9 @@ class CreateInvoiceDto(TypedDict):
     summary: NotRequired[ReadOnly[InvoiceSummaryInputDto]]
     """Invoice summary with global discount (optional)"""
     payment: NotRequired[ReadOnly[InvoicePaymentInputDto]]
-    """Payment (optional). Only allowed for the INVOICE_RECEIPT and SIMPLIFIED_INVOICE types."""
+    """Payment (optional on a draft, required before issuing). Only allowed for the
+    INVOICE_RECEIPT and SIMPLIFIED_INVOICE types.
+    """
 
 
 class LegacyPaymentDto(TypedDict):
@@ -1381,6 +1401,22 @@ class DownloadTransportDocumentPdfResponseDto(TypedDict):
     """PDF download URL"""
 
 
+class EmailDeliveryStatus(TypedDict):
+    """Delivery status: PENDING or SENT on its way out, DELIVERED once the recipient's server
+    accepted it, BOUNCED if it came back, FAILED if it never left
+    """
+
+
+class EmailFailureCategory(TypedDict):
+    """Why a send FAILED. SPAM_REPORTED: the recipient marked an earlier email as spam and
+    receives no more documents at this address
+    """
+
+
+class EmailRecipientType(TypedDict):
+    """CUSTOMER: one of the customer's addresses; ISSUER: the company's copy"""
+
+
 class ErrorResponseDto(TypedDict):
     """Body of every error response (4xx and 5xx). The X-Request-Id response header identifies
     the request; quote it when contacting support.
@@ -1778,6 +1814,36 @@ class GetSeriesResponseDto(TypedDict):
     """Series entries per document type (with ATCUD)"""
 
 
+class InvoiceEmailDeliveryDto(TypedDict):
+    id: str
+    """Delivery ID"""
+    recipientEmail: str
+    """Recipient address"""
+    recipientType: EmailRecipientType
+    """CUSTOMER: one of the customer's addresses; ISSUER: the company's copy"""
+    status: EmailDeliveryStatus
+    """Delivery status: PENDING or SENT on its way out, DELIVERED once the recipient's server
+    accepted it, BOUNCED if it came back, FAILED if it never left
+    """
+    sentAt: str
+    """When it was sent"""
+    deliveredAt: str | None
+    """When the recipient's server accepted the email"""
+    bouncedAt: str | None
+    """When the email bounced"""
+    failedAt: str | None
+    """When the send failed"""
+    failureCategory: EmailFailureCategory | None
+    """Why a send FAILED. SPAM_REPORTED: the recipient marked an earlier email as spam and
+    receives no more documents at this address
+    """
+    paymentReminder: ClientPaymentReminderKind | None
+    """Set on an overdue payment reminder sent to the customer (FIRST: three days after the due
+    date; REPEAT: after the company said the payment did not arrive); null on a send of the
+    document
+    """
+
+
 class InvoiceListItemResponseDtoCustomerData(TypedDict):
     name: str | None
     taxpayerNumber: str | None
@@ -1787,6 +1853,42 @@ class InvoiceListItemResponseDtoCustomerData(TypedDict):
 class InvoiceListItemResponseDtoCustomer(TypedDict):
     ref: str | None
     data: InvoiceListItemResponseDtoCustomerData | None
+
+
+class InvoiceListItemResponseDtoOnlinePaymentMultibanco(TypedDict):
+    """The Multibanco reference, the same one printed on the PDF. Null when there is none, it
+    expired, or it no longer matches what is owed (for example after a partial payment).
+    """
+
+    entity: str
+    """Entity"""
+    reference: str
+    """Reference"""
+    amount: float
+    """Amount to pay, in euros"""
+    expiryDate: str | None
+    """The reference’s expiry; null when it has none."""
+
+
+class InvoiceListItemResponseDtoOnlinePayment(TypedDict):
+    """How the client can pay the invoice online now (ifthenpay), to put into your own messages.
+    Set on an issued euro invoice or debit note that still owes something, when the company
+    has ifthenpay set up and the client has not said they already paid; null when nothing can
+    be offered. Each part can be null on its own: a company may have only the Multibanco key
+    or only the gateway key. The reference and the link are created right after issuing and
+    may take a few seconds to appear.
+    """
+
+    paymentUrl: str | None
+    """The ifthenpay payment link (MB WAY, Multibanco…), the same one as the PDF’s QR code. Null
+    when there is no valid link: expired, asking for more than is owed, or no gateway key.
+    """
+    methods: list[Literal["MB", "MBWAY", "PAYSHOP"]]
+    """Methods the payment page offers (MB = Multibanco). Empty when unknown or without a link."""
+    multibanco: InvoiceListItemResponseDtoOnlinePaymentMultibanco | None
+    """The Multibanco reference, the same one printed on the PDF. Null when there is none, it
+    expired, or it no longer matches what is owed (for example after a partial payment).
+    """
 
 
 class InvoiceListItemResponseDtoSummary(TypedDict):
@@ -1822,6 +1924,14 @@ class InvoiceListItemResponseDto(TypedDict):
     """Recurring invoice that issued this document. Null on a manually created document."""
     summary: InvoiceListItemResponseDtoSummary | None
     customer: InvoiceListItemResponseDtoCustomer | None
+    onlinePayment: InvoiceListItemResponseDtoOnlinePayment | None
+    """How the client can pay the invoice online now (ifthenpay), to put into your own messages.
+    Set on an issued euro invoice or debit note that still owes something, when the company
+    has ifthenpay set up and the client has not said they already paid; null when nothing can
+    be offered. Each part can be null on its own: a company may have only the Multibanco key
+    or only the gateway key. The reference and the link are created right after issuing and
+    may take a few seconds to appear.
+    """
 
 
 class InvoiceResponseDtoAdvanceBalanceByRateItem(TypedDict):
@@ -1940,6 +2050,42 @@ class InvoiceResponseDtoItemsItem(TypedDict):
     """With kind ADVANCE_DEDUCTION: the advance invoice deducted."""
 
 
+class InvoiceResponseDtoOnlinePaymentMultibanco(TypedDict):
+    """The Multibanco reference, the same one printed on the PDF. Null when there is none, it
+    expired, or it no longer matches what is owed (for example after a partial payment).
+    """
+
+    entity: str
+    """Entity"""
+    reference: str
+    """Reference"""
+    amount: float
+    """Amount to pay, in euros"""
+    expiryDate: str | None
+    """The reference’s expiry; null when it has none."""
+
+
+class InvoiceResponseDtoOnlinePayment(TypedDict):
+    """How the client can pay the invoice online now (ifthenpay), to put into your own messages.
+    Set on an issued euro invoice or debit note that still owes something, when the company
+    has ifthenpay set up and the client has not said they already paid; null when nothing can
+    be offered. Each part can be null on its own: a company may have only the Multibanco key
+    or only the gateway key. The reference and the link are created right after issuing and
+    may take a few seconds to appear.
+    """
+
+    paymentUrl: str | None
+    """The ifthenpay payment link (MB WAY, Multibanco…), the same one as the PDF’s QR code. Null
+    when there is no valid link: expired, asking for more than is owed, or no gateway key.
+    """
+    methods: list[Literal["MB", "MBWAY", "PAYSHOP"]]
+    """Methods the payment page offers (MB = Multibanco). Empty when unknown or without a link."""
+    multibanco: InvoiceResponseDtoOnlinePaymentMultibanco | None
+    """The Multibanco reference, the same one printed on the PDF. Null when there is none, it
+    expired, or it no longer matches what is owed (for example after a partial payment).
+    """
+
+
 class InvoiceResponseDtoPayment(TypedDict):
     method: str | None
     date: str | None
@@ -2021,6 +2167,14 @@ class InvoiceResponseDto(TypedDict):
     summary: InvoiceResponseDtoSummary | None
     items: list[InvoiceResponseDtoItemsItem] | None
     payment: InvoiceResponseDtoPayment | None
+    onlinePayment: InvoiceResponseDtoOnlinePayment | None
+    """How the client can pay the invoice online now (ifthenpay), to put into your own messages.
+    Set on an issued euro invoice or debit note that still owes something, when the company
+    has ifthenpay set up and the client has not said they already paid; null when nothing can
+    be offered. Each part can be null on its own: a company may have only the Multibanco key
+    or only the gateway key. The reference and the link are created right after issuing and
+    may take a few seconds to appear.
+    """
     qrCode: InvoiceResponseDtoQrCode | None
     issuer: InvoiceResponseDtoIssuer | None
 
@@ -2487,6 +2641,43 @@ class ScheduledInvoicesControllerFindAllQuery(TypedDict):
     """Filter by one customer's schedules"""
 
 
+class SendInvoiceEmailDto(TypedDict):
+    customerEmail: NotRequired[ReadOnly[str]]
+    """The customer's address for this send. If omitted, the customer email on the document is
+    used or, when the document has none, the one on the customer record. When the document has
+    no customer email, this address is also saved on the customer record (except Consumidor
+    final). The addresses of this send become the default recipients of FIZ's payment
+    reminders for this document.
+    """
+    additionalEmails: NotRequired[ReadOnly[list[str]]]
+    """Further customer addresses that receive the document (up to 4). If omitted, the additional
+    addresses saved on the document's customer are used; [] sends to none. Needs a plan with
+    several emails per customer: without it only customerEmail receives it.
+    """
+    sendToCustomer: NotRequired[ReadOnly[bool]]
+    """Send the document to the customer. Default true."""
+    sendToIssuer: NotRequired[ReadOnly[bool]]
+    """Also send a copy to the company's contact email. Default false."""
+    templateId: NotRequired[ReadOnly[str]]
+    """ID of the PDF template of the document sent. If omitted, the company's default template is
+    used.
+    """
+
+
+class SendInvoiceEmailResponseDto(TypedDict):
+    id: str
+    """Unique invoice identifier"""
+    number: str | None
+    """Document number"""
+    deliveries: list[InvoiceEmailDeliveryDto] | None
+    """The deliveries FIZ recorded for this request, one per address. An address missing here
+    does not prove the email did not go out: do not resend on that ground alone (see GET
+    /invoices/{id}/emails). Additional addresses receive the document only on a plan with
+    several emails per customer. null when the send happened but the records could not be
+    read.
+    """
+
+
 class TemplateDto(TypedDict):
     id: str
     """Unique template identifier"""
@@ -2868,7 +3059,9 @@ class UpdateInvoiceDto(TypedDict):
     fall back to the issue date. If omitted, the date already stored on the invoice is kept.
     """
     payment: NotRequired[ReadOnly[InvoicePaymentInputDto]]
-    """Payment"""
+    """Payment (optional on a draft, required before issuing). Only allowed for the
+    INVOICE_RECEIPT and SIMPLIFIED_INVOICE types.
+    """
 
 
 class UpdateItemDto(TypedDict):

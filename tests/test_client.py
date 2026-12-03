@@ -225,6 +225,28 @@ class TestRetries:
             == mock.requests[0].headers["idempotency-key"]
         )
 
+    def test_raises_a_429_that_carries_an_api_error_code_instead_of_repeating_it(
+        self, sleeps: list[float]
+    ) -> None:
+        mock = mock_fiz(
+            [
+                Reply(
+                    429,
+                    {
+                        "statusCode": 429,
+                        "message": "sent moments ago",
+                        "code": "EMAIL_RATE_LIMITED",
+                    },
+                ),
+                Reply(409, {"statusCode": 409, "message": "outcome unknown"}),
+            ]
+        )
+        with pytest.raises(FizRateLimitError) as raised:
+            mock.fiz.invoices.send_email("inv1")
+        assert raised.value.code == "EMAIL_RATE_LIMITED"
+        assert len(mock.requests) == 1
+        assert sleeps == []
+
     def test_does_not_wait_out_a_retry_after_longer_than_a_minute(self) -> None:
         mock = mock_fiz(
             [Reply(429, {"statusCode": 429, "message": "slow down"}, {"retry-after": "3600"})]

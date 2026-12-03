@@ -43,6 +43,7 @@ from .schemas import (
     ExportSaftPtResponseDto,
     ExportsControllerExportSaftPtQuery,
     GetSeriesResponseDto,
+    InvoiceEmailDeliveryDto,
     InvoiceListItemResponseDto,
     InvoiceResponseDto,
     InvoicesControllerFindAllQuery,
@@ -59,6 +60,8 @@ from .schemas import (
     ProposalsControllerGetPdfQuery,
     ScheduledInvoiceResponseDto,
     ScheduledInvoicesControllerFindAllQuery,
+    SendInvoiceEmailDto,
+    SendInvoiceEmailResponseDto,
     TemplateDto,
     TemplateFieldReferenceDto,
     TemplatePreviewResponseDto,
@@ -247,6 +250,15 @@ class TypedCalls:
     @overload
     def call(
         self,
+        operation_id: Literal["InvoicesController_getEmails"],
+        *,
+        path: Mapping[str, str],
+        **options: Unpack[RequestOptions],
+    ) -> list[InvoiceEmailDeliveryDto]: ...
+
+    @overload
+    def call(
+        self,
         operation_id: Literal["InvoicesController_getPdf"],
         *,
         path: Mapping[str, str],
@@ -273,6 +285,16 @@ class TypedCalls:
         body: PayInvoiceDto,
         **options: Unpack[RequestOptions],
     ) -> PayInvoiceResponseDto: ...
+
+    @overload
+    def call(
+        self,
+        operation_id: Literal["InvoicesController_sendEmail"],
+        *,
+        path: Mapping[str, str],
+        body: SendInvoiceEmailDto | None = None,
+        **options: Unpack[RequestOptions],
+    ) -> SendInvoiceEmailResponseDto: ...
 
     @overload
     def call(
