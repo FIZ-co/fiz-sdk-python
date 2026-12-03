@@ -2354,6 +2354,350 @@
         ]
       }
     },
+    "/invoices/{id}/email": {
+      "post": {
+        "description": "Emails an issued document (invoice, invoice-receipt, simplified invoice, credit or debit note, receipt) to the customer, like the app's \"Send\" button: the email comes from FIZ on the company's behalf and replies go to the company's contact email. Depending on the company's sharing settings, the customer's email carries a link to the document or the PDF attached; the company's copy always carries the PDF. Issued or paid documents only; not drafts, cancelled documents or documents imported from the AT or a SAF-T file. The same document cannot be sent to the same address again within 60 seconds (429). Not available in the sandbox (403): the sandbox sends no email.",
+        "operationId": "InvoicesController_sendEmail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "description": "Optional idempotency key, recommended for safely retrying writes (a UUID, say). Retrying the request with the same key returns the original response instead of executing it again. At most 128 printable ASCII characters.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendInvoiceEmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Email sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendInvoiceEmailResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The document cannot be emailed (draft, cancelled, imported), the customer has no email and no customerEmail was given, or invalid data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The recipient marked an earlier email as spam (EMAIL_RECIPIENT_SUPPRESSED), or a sandbox key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invoice not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A request with this idempotency key is still being processed, or the outcome of the first attempt is unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The idempotency key was already used with a different request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before repeating the request",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              },
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The email provider refused the send to at least one recipient (EMAIL_SEND_FAILED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Email an invoice",
+        "tags": [
+          "Invoices"
+        ]
+      }
+    },
+    "/invoices/{id}/emails": {
+      "get": {
+        "description": "Every email sent with this document, newest first: sends of the document (through the API or the app) and overdue payment reminders, each with its delivery status.",
+        "operationId": "InvoicesController_getEmails",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The document's emails",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InvoiceEmailDeliveryDto"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invoice not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before repeating the request",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              },
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List an invoice's emails",
+        "tags": [
+          "Invoices"
+        ]
+      }
+    },
     "/invoices/{id}/pdf": {
       "get": {
         "description": "Generates and returns the download link for an invoice PDF",
@@ -10433,7 +10777,7 @@
             ]
           },
           "payment": {
-            "description": "Payment (optional). Only allowed for the INVOICE_RECEIPT and SIMPLIFIED_INVOICE types.",
+            "description": "Payment (optional on a draft, required before issuing). Only allowed for the INVOICE_RECEIPT and SIMPLIFIED_INVOICE types.",
             "example": {
               "method": "mbWay",
               "date": "2025-11-04T07:00:00.000Z"
@@ -10922,7 +11266,7 @@
             "nullable": true
           },
           "payment": {
-            "description": "Payment",
+            "description": "Payment (optional on a draft, required before issuing). Only allowed for the INVOICE_RECEIPT and SIMPLIFIED_INVOICE types.",
             "example": {
               "method": "mbWay",
               "date": "2025-11-04T07:00:00.000Z"
@@ -11567,6 +11911,206 @@
           "status",
           "canceledAt",
           "syncWithAt"
+        ]
+      },
+      "SendInvoiceEmailDto": {
+        "type": "object",
+        "properties": {
+          "customerEmail": {
+            "type": "string",
+            "description": "The customer's address for this send. If omitted, the customer email on the document is used or, when the document has none, the one on the customer record. When the document has no customer email, this address is also saved on the customer record (except Consumidor final). The addresses of this send become the default recipients of FIZ's payment reminders for this document.",
+            "example": "faturas@cliente.pt"
+          },
+          "additionalEmails": {
+            "description": "Further customer addresses that receive the document (up to 4). If omitted, the additional addresses saved on the document's customer are used; [] sends to none. Needs a plan with several emails per customer: without it only customerEmail receives it.",
+            "example": [
+              "contabilidade@cliente.pt"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sendToCustomer": {
+            "type": "boolean",
+            "description": "Send the document to the customer. Default true.",
+            "example": true,
+            "default": true
+          },
+          "sendToIssuer": {
+            "type": "boolean",
+            "description": "Also send a copy to the company's contact email. Default false.",
+            "example": false,
+            "default": false
+          },
+          "templateId": {
+            "type": "string",
+            "description": "ID of the PDF template of the document sent. If omitted, the company's default template is used."
+          }
+        }
+      },
+      "EmailRecipientType": {
+        "type": "string",
+        "enum": [
+          "CUSTOMER",
+          "ISSUER"
+        ],
+        "description": "CUSTOMER: one of the customer's addresses; ISSUER: the company's copy"
+      },
+      "EmailDeliveryStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "SENT",
+          "DELIVERED",
+          "BOUNCED",
+          "FAILED"
+        ],
+        "description": "Delivery status: PENDING or SENT on its way out, DELIVERED once the recipient's server accepted it, BOUNCED if it came back, FAILED if it never left"
+      },
+      "EmailFailureCategory": {
+        "type": "string",
+        "enum": [
+          "GENERIC",
+          "SPAM_REPORTED"
+        ],
+        "description": "Why a send FAILED. SPAM_REPORTED: the recipient marked an earlier email as spam and receives no more documents at this address"
+      },
+      "ClientPaymentReminderKind": {
+        "type": "string",
+        "enum": [
+          "FIRST",
+          "REPEAT"
+        ],
+        "description": "Set on an overdue payment reminder sent to the customer (FIRST: three days after the due date; REPEAT: after the company said the payment did not arrive); null on a send of the document"
+      },
+      "InvoiceEmailDeliveryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Delivery ID",
+            "example": "6950c3f2a1b2c3d4e5f60718"
+          },
+          "recipientEmail": {
+            "type": "string",
+            "description": "Recipient address",
+            "example": "faturas@cliente.pt"
+          },
+          "recipientType": {
+            "description": "CUSTOMER: one of the customer's addresses; ISSUER: the company's copy",
+            "example": "CUSTOMER",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmailRecipientType"
+              }
+            ]
+          },
+          "status": {
+            "description": "Delivery status: PENDING or SENT on its way out, DELIVERED once the recipient's server accepted it, BOUNCED if it came back, FAILED if it never left",
+            "example": "SENT",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmailDeliveryStatus"
+              }
+            ]
+          },
+          "sentAt": {
+            "type": "string",
+            "description": "When it was sent",
+            "example": "2026-12-03T18:20:00.000Z"
+          },
+          "deliveredAt": {
+            "type": "string",
+            "description": "When the recipient's server accepted the email",
+            "example": "2026-12-03T18:20:04.000Z",
+            "nullable": true
+          },
+          "bouncedAt": {
+            "type": "string",
+            "description": "When the email bounced",
+            "example": null,
+            "nullable": true
+          },
+          "failedAt": {
+            "type": "string",
+            "description": "When the send failed",
+            "example": null,
+            "nullable": true
+          },
+          "failureCategory": {
+            "description": "Why a send FAILED. SPAM_REPORTED: the recipient marked an earlier email as spam and receives no more documents at this address",
+            "example": null,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EmailFailureCategory"
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "paymentReminder": {
+            "description": "Set on an overdue payment reminder sent to the customer (FIRST: three days after the due date; REPEAT: after the company said the payment did not arrive); null on a send of the document",
+            "example": null,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ClientPaymentReminderKind"
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "recipientEmail",
+          "recipientType",
+          "status",
+          "sentAt",
+          "deliveredAt",
+          "bouncedAt",
+          "failedAt",
+          "failureCategory",
+          "paymentReminder"
+        ]
+      },
+      "SendInvoiceEmailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique invoice identifier",
+            "example": "6900afc7e9a04d2adc897c68"
+          },
+          "number": {
+            "type": "string",
+            "description": "Document number",
+            "example": "FR FIZ2026/336",
+            "nullable": true
+          },
+          "deliveries": {
+            "description": "The deliveries FIZ recorded for this request, one per address. An address missing here does not prove the email did not go out: do not resend on that ground alone (see GET /invoices/{id}/emails). Additional addresses receive the document only on a plan with several emails per customer. null when the send happened but the records could not be read.",
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceEmailDeliveryDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "deliveries"
         ]
       },
       "DownloadInvoicePdfResponseDto": {
@@ -15010,6 +15554,75 @@
               "ref",
               "data"
             ]
+          },
+          "onlinePayment": {
+            "type": "object",
+            "description": "How the client can pay the invoice online now (ifthenpay), to put into your own messages. Set on an issued euro invoice or debit note that still owes something, when the company has ifthenpay set up and the client has not said they already paid; null when nothing can be offered. Each part can be null on its own: a company may have only the Multibanco key or only the gateway key. The reference and the link are created right after issuing and may take a few seconds to appear.",
+            "properties": {
+              "paymentUrl": {
+                "type": "string",
+                "description": "The ifthenpay payment link (MB WAY, Multibanco…), the same one as the PDF’s QR code. Null when there is no valid link: expired, asking for more than is owed, or no gateway key.",
+                "example": "https://gateway.ifthenpay.com/?token=…",
+                "nullable": true
+              },
+              "methods": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "MB",
+                    "MBWAY",
+                    "PAYSHOP"
+                  ]
+                },
+                "description": "Methods the payment page offers (MB = Multibanco). Empty when unknown or without a link.",
+                "example": [
+                  "MB",
+                  "MBWAY"
+                ]
+              },
+              "multibanco": {
+                "type": "object",
+                "description": "The Multibanco reference, the same one printed on the PDF. Null when there is none, it expired, or it no longer matches what is owed (for example after a partial payment).",
+                "properties": {
+                  "entity": {
+                    "type": "string",
+                    "description": "Entity",
+                    "example": "12345"
+                  },
+                  "reference": {
+                    "type": "string",
+                    "description": "Reference",
+                    "example": "123456789"
+                  },
+                  "amount": {
+                    "type": "number",
+                    "description": "Amount to pay, in euros",
+                    "example": 45.5
+                  },
+                  "expiryDate": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "The reference’s expiry; null when it has none.",
+                    "example": "2025-11-30T00:00:00.000Z",
+                    "nullable": true
+                  }
+                },
+                "nullable": true,
+                "required": [
+                  "entity",
+                  "reference",
+                  "amount",
+                  "expiryDate"
+                ]
+              }
+            },
+            "nullable": true,
+            "required": [
+              "paymentUrl",
+              "methods",
+              "multibanco"
+            ]
           }
         },
         "required": [
@@ -15027,7 +15640,8 @@
           "parentInvoiceType",
           "scheduleTemplateId",
           "summary",
-          "customer"
+          "customer",
+          "onlinePayment"
         ]
       },
       "InvoiceResponseDto": {
@@ -15616,6 +16230,75 @@
               "date"
             ]
           },
+          "onlinePayment": {
+            "type": "object",
+            "description": "How the client can pay the invoice online now (ifthenpay), to put into your own messages. Set on an issued euro invoice or debit note that still owes something, when the company has ifthenpay set up and the client has not said they already paid; null when nothing can be offered. Each part can be null on its own: a company may have only the Multibanco key or only the gateway key. The reference and the link are created right after issuing and may take a few seconds to appear.",
+            "properties": {
+              "paymentUrl": {
+                "type": "string",
+                "description": "The ifthenpay payment link (MB WAY, Multibanco…), the same one as the PDF’s QR code. Null when there is no valid link: expired, asking for more than is owed, or no gateway key.",
+                "example": "https://gateway.ifthenpay.com/?token=…",
+                "nullable": true
+              },
+              "methods": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "MB",
+                    "MBWAY",
+                    "PAYSHOP"
+                  ]
+                },
+                "description": "Methods the payment page offers (MB = Multibanco). Empty when unknown or without a link.",
+                "example": [
+                  "MB",
+                  "MBWAY"
+                ]
+              },
+              "multibanco": {
+                "type": "object",
+                "description": "The Multibanco reference, the same one printed on the PDF. Null when there is none, it expired, or it no longer matches what is owed (for example after a partial payment).",
+                "properties": {
+                  "entity": {
+                    "type": "string",
+                    "description": "Entity",
+                    "example": "12345"
+                  },
+                  "reference": {
+                    "type": "string",
+                    "description": "Reference",
+                    "example": "123456789"
+                  },
+                  "amount": {
+                    "type": "number",
+                    "description": "Amount to pay, in euros",
+                    "example": 45.5
+                  },
+                  "expiryDate": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "The reference’s expiry; null when it has none.",
+                    "example": "2025-11-30T00:00:00.000Z",
+                    "nullable": true
+                  }
+                },
+                "nullable": true,
+                "required": [
+                  "entity",
+                  "reference",
+                  "amount",
+                  "expiryDate"
+                ]
+              }
+            },
+            "nullable": true,
+            "required": [
+              "paymentUrl",
+              "methods",
+              "multibanco"
+            ]
+          },
           "qrCode": {
             "type": "object",
             "properties": {
@@ -15719,6 +16402,7 @@
           "summary",
           "items",
           "payment",
+          "onlinePayment",
           "qrCode",
           "issuer"
         ]
@@ -16281,7 +16965,7 @@
   },
   "info": {
     "title": "FIZ Public API",
-    "description": "FIZ's public REST API for issuing and managing invoices, customers, and items.\n\n## Authentication\nAPI-key access requires an API key in the `x-api-key` header.\nEach key belongs to one account/NIF and issues only for that account. Create your key at\n[app.fiz.co/settings/integrations](https://app.fiz.co/settings/integrations).\n\nBuilding an integration for customers? Follow the [partner app guide](/docs/apps) for a working example, OAuth, signup, permissions and retries.\nRegistered apps can also use `Authorization: Bearer <access_token>` with resource `https://api.fiz.co`. Create an app at [Settings → Integrations](https://app.fiz.co/settings/integrations) and request explicit company consent. Never send a bearer and an API key together. A token for `/mcp` is not valid for REST.\n\nOAuth supports invoices, customers and items (`invoicing.read`, `invoicing.write`, `invoicing.issue`), plus `GET /company` and `GET /series` (`company.read`). `GET /exports/saft-pt` requires the independent, explicitly requested `saft_pt.export` scope. Other routes require an API key. Registered apps read their own records; `invoicing.read_all` additionally permits company-wide reads, without permission to modify other records. Customer cards are separate for each app, even for the same tax number.\n\nBefore issuing, check `GET /company` for readiness reasons and send the draft’s `updatedAt` as `expectedUpdatedAt` in the issue body. A changed draft is rejected. Readiness is a preliminary check, not a guarantee for a particular document. OAuth grants share a 300-request/minute budget across API replicas; a 429 carries `Retry-After`.\n\n## Sandbox\nRehearse the whole flow (series, issuing, receipts, credit notes, PDFs) with no fiscal effect. On the API page in\n[Settings → Integrations](https://app.fiz.co/settings/integrations) the owner of the company creates a **sandbox**,\na test copy of the company on the AT test environment, and its test keys, which start with `fiz_test_`.\n\n- Same base URL and requests: the key alone decides where a request goes. `GET /company` answers `\"environment\": \"sandbox\"`.\n- Documents are reported to the AT **test** environment only and never appear in e-Fatura. PDFs carry\n  \"DOCUMENTO DE TESTE — SEM VALIDADE FISCAL\" and certification number 9999; series names get a random suffix.\n- Only the company profile and its AT connection are copied: create customers and items yourself. The company must be connected to the AT.\n- Not available with a test key: bank endpoints, MCP and OAuth apps, email, payment links, issuing transport and\n  working documents. Recurring schedules are stored but never run.\n- A reset (at most 3 per 24 hours; deleting and creating again counts) wipes the sandbox and changes every id and key.\n\n## Issuing flow\nInvoices are first created as a **draft** (`POST /invoices`) and are only reported to the\nPortuguese tax authority (AT) at the moment of **issuance** (`POST /invoices/{id}/issue`). You\ncan validate all the data — and even generate the PDF — before issuing. Drafts never reach the AT;\nto rehearse issuing itself, use the sandbox (above).\n\n## Series and PDF templates\n- **Series** — list the account’s series at `GET /series` and pass the relevant `id` in the\n  `seriesId` field when creating an invoice to issue it in a specific series. If omitted, the\n  default series is used.\n- **PDF templates** — list templates at `GET /templates` and pass the relevant `id` in\n  `GET /invoices/{id}/pdf?templateId=...` to generate the PDF with that template. To install a\n  template in another company or the sandbox, export it with `GET /templates/{id}` and import it\n  with `POST /templates`. A template a partner application installs is its own: only it sees the\n  template, and it prints only the documents that application issued. How to build, check and\n  install templates: the [PDF template guide](/docs/templates); how they are made: the\n  [template reference](/docs/templates/reference).\n\n## Recurring invoices\nA schedule is an invoice template that FIZ issues — and reports to AT — on its own, at the\nfrequency you set (`POST /invoices/scheduled`: `MONTHLY` on day 1, `WEEKLY` on Monday, …).\nManage it from your system: `PATCH /invoices/scheduled/{id}` changes the frequency, dates or\nauto-send, or pauses and resumes it (`status`); `DELETE` ends it. Every document a schedule\nissues carries its id as `scheduleTemplateId`, so `GET /invoices?scheduleTemplateId=...`\nlists exactly what went out — that is how to reconcile. Requires a plan with recurring invoices.\n\n## Idempotency\nEvery write endpoint accepts an optional `Idempotency-Key` (a UUID, say), recommended for safe retries. Retrying a\nrequest with the same key returns the original response instead of executing it again — so a\ntimeout or a dropped connection never costs you a duplicate invoice. Send a new key for a new\nrequest. Keys are scoped to your API key (or to the app, authorizing user and company for registered REST clients) and are remembered for 30 days.\n\n- A replayed response carries `Idempotent-Replayed: true` and repeats the original status code.\n- Reusing a key with a different request body is rejected with `422`.\n- `409` means the first attempt is still running (retry with the same key, honouring `Retry-After`)\n  or that its outcome is unknown — check whether it took effect, then retry with a **new** key.\n\nA request we rejected before sending it on (a `400` from validation) leaves the key free to reuse.\nAny other failure — including one the invoicing backend reports — may already have taken effect, so\nthe key is spent: check the result, then use a new key. Correcting a rejected payload is a new\nrequest, so give it a new key.\n\nWrites without the header execute without replay protection. If a response is lost, check the result before repeating an unkeyed request.\n\n## Errors\nEvery error answers with a `4xx` or `5xx` status and one JSON shape: `statusCode`, `message` and,\nwhen the invoicing system refused the request, a `code`. Branch on the status and on `code`; the\n`message` is for people and its wording may change. When request validation fails, `message` is a\nlist with one line per field.\n\nEvery response carries an `X-Request-Id` header. Quote it when you contact support about a request.\n\n## Specification\nOpenAPI is available at [`/-json`](/-json) and [`/-yaml`](/-yaml), ideal for generating a REST\nclient.\nFor JavaScript and TypeScript there is an official client: `npm install @fiz-co/sdk`\n([source](https://github.com/FIZ-co/fiz-sdk-js), [quickstart](/docs/quickstart#sdk)).\nFor AI coding agents: [`/llms.txt`](/llms.txt) indexes Markdown editions of these docs.\n\nWhat changed and when: the [API changelog](/docs/changelog), dated, newest first, with an\n[Atom feed](/docs/changelog.xml) to follow it.\n\n## For Claude and ChatGPT (MCP connector)\nFIZ is also an **MCP server**: connect it once and your assistant reads your documents, drafts\ninvoices and — only after you confirm each one — issues them.\n\nServer URL: `https://api.fiz.co/mcp`\n\n- **Claude** (web, desktop, mobile) — Settings → Connectors → *Add custom connector*, paste the URL,\n  then sign in to FIZ and choose the company and permissions.\n- **ChatGPT** — Settings → Apps & Connectors → *Create*, paste the URL, sign in to FIZ.\n- **Claude Code** — `claude mcp add --transport http fiz https://api.fiz.co/mcp`, then `/mcp` → Authenticate.\n\nNo API key is involved: access is an OAuth connection you can revoke at any time in\n[app.fiz.co/settings/integrations](https://app.fiz.co/settings/integrations). Details, permissions\nand the list of tools: [api.fiz.co/docs/mcp](/docs/mcp).\n\nPrefer a coding agent with shell access? The open-source *skill*\n[FIZ-co/fiz-invoicing-skill](https://github.com/FIZ-co/fiz-invoicing-skill) (MIT) drives this REST API instead.",
+    "description": "FIZ's public REST API for issuing and managing invoices, customers, and items.\n\n## Authentication\nAPI-key access requires an API key in the `x-api-key` header.\nEach key belongs to one account/NIF and issues only for that account. Create your key at\n[app.fiz.co/settings/integrations](https://app.fiz.co/settings/integrations).\n\nBuilding an integration for customers? Follow the [partner app guide](/docs/apps) for a working example, OAuth, signup, permissions and retries.\nRegistered apps can also use `Authorization: Bearer <access_token>` with resource `https://api.fiz.co`. Create an app at [Settings → Integrations](https://app.fiz.co/settings/integrations) and request explicit company consent. Never send a bearer and an API key together. A token for `/mcp` is not valid for REST.\n\nOAuth supports invoices, customers and items (`invoicing.read`, `invoicing.write`, `invoicing.issue`), plus `GET /company` and `GET /series` (`company.read`). `GET /exports/saft-pt` requires the independent, explicitly requested `saft_pt.export` scope. Other routes require an API key. Registered apps read their own records; `invoicing.read_all` additionally permits company-wide reads, without permission to modify other records. Customer cards are separate for each app, even for the same tax number.\n\nBefore issuing, check `GET /company` for readiness reasons and send the draft’s `updatedAt` as `expectedUpdatedAt` in the issue body. A changed draft is rejected. Readiness is a preliminary check, not a guarantee for a particular document. OAuth grants share a 300-request/minute budget across API replicas; a 429 carries `Retry-After`.\n\n## Sandbox\nRehearse the whole flow (series, issuing, receipts, credit notes, PDFs) with no fiscal effect. On the API page in\n[Settings → Integrations](https://app.fiz.co/settings/integrations) the owner of the company creates a **sandbox**,\na test copy of the company on the AT test environment, and its test keys, which start with `fiz_test_`.\n\n- Same base URL and requests: the key alone decides where a request goes. `GET /company` answers `\"environment\": \"sandbox\"`.\n- Documents are reported to the AT **test** environment only and never appear in e-Fatura. PDFs carry\n  \"DOCUMENTO DE TESTE — SEM VALIDADE FISCAL\" and certification number 9999; series names get a random suffix.\n- Only the company profile and its AT connection are copied: create customers and items yourself. The company must be connected to the AT.\n- Not available with a test key: bank endpoints, MCP and OAuth apps, email, payment links, issuing transport and\n  working documents. Recurring schedules are stored but never run.\n- A reset (at most 3 per 24 hours; deleting and creating again counts) wipes the sandbox and changes every id and key.\n\n## Issuing flow\nInvoices are first created as a **draft** (`POST /invoices`) and are only reported to the\nPortuguese tax authority (AT) at the moment of **issuance** (`POST /invoices/{id}/issue`). You\ncan validate all the data — and even generate the PDF — before issuing. Drafts never reach the AT;\nto rehearse issuing itself, use the sandbox (above).\n\n## Series and PDF templates\n- **Series** — list the account’s series at `GET /series` and pass the relevant `id` in the\n  `seriesId` field when creating an invoice to issue it in a specific series. If omitted, the\n  default series is used.\n- **PDF templates** — list templates at `GET /templates` and pass the relevant `id` in\n  `GET /invoices/{id}/pdf?templateId=...` to generate the PDF with that template. To install a\n  template in another company or the sandbox, export it with `GET /templates/{id}` and import it\n  with `POST /templates`. A template a partner application installs is its own: only it sees the\n  template, and it prints only the documents that application issued. How to build, check and\n  install templates: the [PDF template guide](/docs/templates); how they are made: the\n  [template reference](/docs/templates/reference).\n\n## Recurring invoices\nA schedule is an invoice template that FIZ issues — and reports to AT — on its own, at the\nfrequency you set (`POST /invoices/scheduled`: `MONTHLY` on day 1, `WEEKLY` on Monday, …).\nManage it from your system: `PATCH /invoices/scheduled/{id}` changes the frequency, dates or\nauto-send, or pauses and resumes it (`status`); `DELETE` ends it. Every document a schedule\nissues carries its id as `scheduleTemplateId`, so `GET /invoices?scheduleTemplateId=...`\nlists exactly what went out — that is how to reconcile. Requires a plan with recurring invoices.\n\n## Idempotency\nEvery write endpoint accepts an optional `Idempotency-Key` (a UUID, say), recommended for safe retries. Retrying a\nrequest with the same key returns the original response instead of executing it again — so a\ntimeout or a dropped connection never costs you a duplicate invoice. Send a new key for a new\nrequest. Keys are scoped to your API key (or to the app, authorizing user and company for registered REST clients) and are remembered for 30 days.\n\n- A replayed response carries `Idempotent-Replayed: true` and repeats the original status code.\n- Reusing a key with a different request body is rejected with `422`.\n- `409` means the first attempt is still running (retry with the same key, honouring `Retry-After`)\n  or that its outcome is unknown — check whether it took effect, then retry with a **new** key.\n\nA request we rejected before sending it on (a `400` from validation) leaves the key free to reuse.\nAny other failure — including one the invoicing backend reports — may already have taken effect, so\nthe key is spent: check the result, then use a new key. Correcting a rejected payload is a new\nrequest, so give it a new key.\n\nWrites without the header execute without replay protection. If a response is lost, check the result before repeating an unkeyed request.\n\n## Errors\nEvery error answers with a `4xx` or `5xx` status and one JSON shape: `statusCode`, `message` and,\nwhen the invoicing system refused the request, a `code`. Branch on the status and on `code`; the\n`message` is for people and its wording may change. When request validation fails, `message` is a\nlist with one line per field.\n\nEvery response carries an `X-Request-Id` header. Quote it when you contact support about a request.\n\n## Specification\nOpenAPI is available at [`/-json`](/-json) and [`/-yaml`](/-yaml), ideal for generating a REST\nclient.\nOfficial libraries: TypeScript (`npm install @fiz-co/sdk`), Python (`pip install fiz-sdk`)\nand PHP (`composer require fiz-co/sdk`); see [Libraries](/docs/libraries).\nFor AI coding agents: [`/llms.txt`](/llms.txt) indexes Markdown editions of these docs.\n\nWhat changed and when: the [API changelog](/docs/changelog), dated, newest first, with an\n[Atom feed](/docs/changelog.xml) to follow it.\n\n## For Claude and ChatGPT (MCP connector)\nFIZ is also an **MCP server**: connect it once and your assistant reads your documents, drafts\ninvoices and — only after you confirm each one — issues them.\n\nServer URL: `https://api.fiz.co/mcp`\n\n- **Claude** (web, desktop, mobile) — Settings → Connectors → *Add custom connector*, paste the URL,\n  then sign in to FIZ and choose the company and permissions.\n- **ChatGPT** — Settings → Apps & Connectors → *Create*, paste the URL, sign in to FIZ.\n- **Claude Code** — `claude mcp add --transport http fiz https://api.fiz.co/mcp`, then `/mcp` → Authenticate.\n\nNo API key is involved: access is an OAuth connection you can revoke at any time in\n[app.fiz.co/settings/integrations](https://app.fiz.co/settings/integrations). Details, permissions\nand the list of tools: [api.fiz.co/docs/mcp](/docs/mcp).\n\nPrefer a coding agent with shell access? The open-source *skill*\n[FIZ-co/fiz-invoicing-skill](https://github.com/FIZ-co/fiz-invoicing-skill) (MIT) drives this REST API instead.",
     "version": "1.1",
     "contact": {
       "name": "Get an API key",
