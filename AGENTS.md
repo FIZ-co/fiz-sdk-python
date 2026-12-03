@@ -89,9 +89,9 @@ is up to date; run both before every push.
   them comes with a test that fails on the previous client:
   - one `Idempotency-Key` per call, reused by every retry; an invalid key is
     refused before sending;
-  - retries only where a repeat is safe (no response, 429, a 409 with
-    `Retry-After` on a keyed write, 502/503/504 on reads), honouring
-    `Retry-After`; a known status decides even when its body is lost;
+  - retries only where a repeat is safe (no response, a 429 without an
+    API error `code`, a 409 with `Retry-After` on a keyed write, 502/503/504
+    on reads), honouring `Retry-After`; a known status decides even when its body is lost;
   - a success must be JSON; anything else is a lost response;
   - redirects are not followed with credentials; credentials go only to the
     API origin.
