@@ -2,7 +2,7 @@
 
 from .account import Bank, Company, Expenses, Exports, Vat
 from .catalog import Customers, Items, Series, Templates
-from .documents import Proposals, TransportDocuments
+from .documents import Proposals, TransportDocuments, WorkingDocuments
 from .invoices import CreditNotes, Invoices, RecurringInvoices
 
 __all__ = [
@@ -20,4 +20,5 @@ __all__ = [
     "Templates",
     "TransportDocuments",
     "Vat",
+    "WorkingDocuments",
 ]

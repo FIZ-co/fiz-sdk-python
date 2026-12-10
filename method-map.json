@@ -683,6 +683,75 @@
           "required": true
         }
       ]
+    },
+    "WorkingDocumentsController_cancel": {
+      "method": "working_documents.cancel",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "param": "id"
+        }
+      ]
+    },
+    "WorkingDocumentsController_create": {
+      "method": "working_documents.create",
+      "params": [
+        {
+          "name": "body",
+          "in": "body",
+          "required": true
+        }
+      ]
+    },
+    "WorkingDocumentsController_findAll": {
+      "method": "working_documents.list",
+      "params": [
+        {
+          "name": "query",
+          "in": "query",
+          "required": false
+        }
+      ]
+    },
+    "WorkingDocumentsController_findOne": {
+      "method": "working_documents.retrieve",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "param": "id"
+        }
+      ]
+    },
+    "WorkingDocumentsController_getPdf": {
+      "method": "working_documents.pdf",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "param": "id"
+        },
+        {
+          "name": "query",
+          "in": "query",
+          "required": false
+        }
+      ]
+    },
+    "WorkingDocumentsController_issue": {
+      "method": "working_documents.issue",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "param": "id"
+        }
+      ]
     }
   }
 }
