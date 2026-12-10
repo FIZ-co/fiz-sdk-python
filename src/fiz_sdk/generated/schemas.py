@@ -796,10 +796,10 @@ class InvoiceItemDto(TypedDict):
     """
     unitPriceWithVat: NotRequired[ReadOnly[float]]
     """Unit price including VAT for this line (optional), instead of unitPrice. Converted to the
-    price before VAT at the item's VAT rate, without rounding, so the VAT-inclusive total
-    matches to the cent. Like unitPrice, it applies to this document only. Cannot be combined
-    with an amount discount (discountType=AMOUNT), which is before VAT: use a percentage
-    discount.
+    price before VAT at the line's VAT rate (the item's, or the one vatRate/vatTerritory
+    state), without rounding, so the VAT-inclusive total matches to the cent. Like unitPrice,
+    it applies to this document only. Cannot be combined with an amount discount
+    (discountType=AMOUNT), which is before VAT: use a percentage discount.
     """
     discountType: NotRequired[ReadOnly[Literal["AMOUNT", "PERCENT"]]]
     """Discount type for this line (optional). Overrides the discount set on the catalogue item.
@@ -819,6 +819,26 @@ class InvoiceItemDto(TypedDict):
     withholdingTaxPercent: NotRequired[ReadOnly[float]]
     """Withholding tax percentage for this line (optional, e.g. 25). Turns withholding on for the
     line; cannot be sent with withholdingTaxEnabled=false. Applies to this document only.
+    """
+    vatRate: NotRequired[ReadOnly[Literal["EXEMPT", "INTERMEDIATE", "NORMAL", "REDUCED"]]]
+    """This line's VAT category (optional): replaces the item's on this document only; the
+    catalogue item is not changed. If omitted, the line follows the item. The rate (taxRate)
+    is derived from the category and the territory. With EXEMPT, send vatExemptionReason. Not
+    available on OSS items (ossCountry). On a line with automatic VAT, the category given
+    makes this line manual.
+    """
+    vatExemptionReason: NotRequired[ReadOnly[str]]
+    """This line's VAT exemption reason (code M01 to M99), only with vatRate=EXEMPT. Required
+    when the line becomes exempt and the item has no reason of its own. Example: M01 for
+    expenses paid in the name and on behalf of the client (art. 16(6)(c) CIVA). Takes the
+    codes FIZ offers for the document's customer and the item's type; any other code (e.g. M16
+    to a Portuguese customer, reverse charge to a customer without a NIF) is refused with 400
+    before the document is saved.
+    """
+    vatTerritory: NotRequired[ReadOnly[Literal["CONTINENTAL", "MADEIRA", "AZORES"]]]
+    """This line's VAT territory (optional): CONTINENTAL, MADEIRA or AZORES. Bills the line at
+    that territory's rate, on this document only. If omitted, the line follows the item's
+    territory.
     """
 
 
@@ -877,7 +897,10 @@ class CreateInvoiceDto(TypedDict):
     notes: NotRequired[ReadOnly[str]]
     """Invoice notes (optional)"""
     items: ReadOnly[list[InvoiceItemDto]]
-    """List of invoice items"""
+    """List of invoice items. Each line references a catalogue item; price, discount, withholding
+    and VAT can be set per line, for this document only. The example combines a taxed service
+    and expenses paid on the client's behalf, exempt under M01.
+    """
     summary: NotRequired[ReadOnly[InvoiceSummaryInputDto]]
     """Invoice summary with global discount (optional)"""
     payment: NotRequired[ReadOnly[InvoicePaymentInputDto]]
@@ -1188,7 +1211,10 @@ class CreateScheduledInvoiceDto(TypedDict):
     notes: NotRequired[ReadOnly[str]]
     """Invoice notes (optional)"""
     items: ReadOnly[list[InvoiceItemDto]]
-    """List of invoice items"""
+    """List of invoice items. Each line references a catalogue item; price, discount, withholding
+    and VAT can be set per line, for this document only. The example combines a taxed service
+    and expenses paid on the client's behalf, exempt under M01.
+    """
     summary: NotRequired[ReadOnly[InvoiceSummaryInputDto]]
     """Invoice summary with global discount (optional)"""
     schedule: ReadOnly[InvoiceScheduleInputDto]
