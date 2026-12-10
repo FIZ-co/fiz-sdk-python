@@ -31,6 +31,7 @@ __all__ = [
     "CreateScheduledInvoiceDto",
     "CreateTemplateDto",
     "CreateTransportDocumentDto",
+    "CreateWorkingDocumentDto",
     "CreditNoteItemDto",
     "CustomerDataDto",
     "CustomerDto",
@@ -41,6 +42,7 @@ __all__ = [
     "DownloadInvoicePdfResponseDto",
     "DownloadProposalPdfResponseDto",
     "DownloadTransportDocumentPdfResponseDto",
+    "DownloadWorkingDocumentPdfResponseDto",
     "EmailDeliveryStatus",
     "EmailFailureCategory",
     "EmailRecipientType",
@@ -159,6 +161,18 @@ __all__ = [
     "ValidateClientVatResponseDto",
     "VatClientDto",
     "VatInfoDto",
+    "WorkingDocumentResponseDto",
+    "WorkingDocumentResponseDtoCustomer",
+    "WorkingDocumentResponseDtoCustomerData",
+    "WorkingDocumentResponseDtoItemsItem",
+    "WorkingDocumentResponseDtoItemsItemData",
+    "WorkingDocumentResponseDtoItemsItemMeta",
+    "WorkingDocumentResponseDtoQrCode",
+    "WorkingDocumentResponseDtoSeries",
+    "WorkingDocumentResponseDtoSummary",
+    "WorkingDocumentResponseDtoSyncWithAt",
+    "WorkingDocumentsControllerFindAllQuery",
+    "WorkingDocumentsControllerGetPdfQuery",
 ]
 
 
@@ -425,15 +439,22 @@ class CompanyResponseDto(TypedDict):
 
 
 class CreditNoteItemDto(TypedDict):
-    itemId: ReadOnly[str]
-    """Identifier of the item on the invoice line to correct (the invoice’s `items[].ref`). Each
-    invoice line may appear only once. Advance deduction lines (`kind` ADVANCE_DEDUCTION) are
-    never listed: on an item with a deduction, the note credits at most the item’s amount net
-    of its deductions.
+    itemId: NotRequired[ReadOnly[str]]
+    """Identifier of the item on the invoice line to correct (the invoice’s `items[].ref`).
+    Required without `lineId`. Each invoice line may appear only once. Advance deduction lines
+    (`kind` ADVANCE_DEDUCTION) are never listed: on an item with a deduction, the note credits
+    at most the item’s amount net of its deductions.
+    """
+    lineId: NotRequired[ReadOnly[str]]
+    """Identifier of the invoice line to correct (the invoice’s `items[].id`). Needed when the
+    invoice has more than one line of the same item at the same VAT rate (with different
+    discounts, for example); `itemId` and `taxRate` may then be left out, and must match the
+    line when given.
     """
     taxRate: NotRequired[ReadOnly[float]]
     """VAT rate of the line (e.g. 23). Only needed when the same item appears on the invoice on
-    more than one line at different rates.
+    more than one line at different rates and the line is not named by `lineId`. A line with
+    no rate stored (some imported invoices) is named without taxRate.
     """
     quantity: NotRequired[ReadOnly[float]]
     """Returned quantity (to credit), at the line’s current unit price. Cannot exceed the
@@ -505,7 +526,11 @@ class CreateCreditNoteDto(TypedDict):
     """Partial credit note: the invoice lines to correct and, on each, the returned quantity
     (`quantity`) or the new unit price (`unitPrice`). Lines not listed stay as they are.
     Quantities and prices start from the line as it stands after the credit/debit notes
-    already issued on this invoice. If omitted, the note reverses the invoice in full.
+    already issued on this invoice. Each line is named by its item (`itemId`) or by the line
+    itself (`lineId`). A partial note is refused on a line that an earlier note may have
+    changed without saying which of the lines it changed (for example, notes raised in the app
+    on lines without a catalogue item), because what is left on the line cannot be computed.
+    If omitted, the note reverses the invoice in full.
     """
 
 
@@ -589,6 +614,10 @@ class InvoiceItemResponseDto(TypedDict):
     """With noteChangeKind: the quantity or unit price of the invoice line before this note."""
     noteChangeTo: NotRequired[float | None]
     """With noteChangeKind: the quantity or unit price of the invoice line after this note."""
+    noteParentItemId: NotRequired[str | None]
+    """Only on credit/debit note lines: the `id` of the corrected invoice line this line changes.
+    Absent on older notes and on notes created without naming the line.
+    """
 
 
 class InvoiceSummaryDto(TypedDict):
@@ -1302,6 +1331,35 @@ class CreateTransportDocumentDto(TypedDict):
     """Transported goods and their quantities"""
 
 
+class CreateWorkingDocumentDto(TypedDict):
+    documentType: ReadOnly[Literal["CM"]]
+    """Working document type. CM: table check (consulta de mesa: the bill shown to the customer
+    before the invoice, in a restaurant).
+    """
+    customerId: NotRequired[ReadOnly[str]]
+    """Customer identifier (optional). Without a customer, the document is issued to a final
+    consumer, the usual case for a table check.
+    """
+    seriesId: NotRequired[ReadOnly[str]]
+    """Series identifier (optional). Use the "id" returned by GET /series; a till or terminal
+    usually has its own. The first time a document type is issued in a series, FIZ registers
+    that series with the AT for that type. If omitted, the company's automatic series is used
+    (not the default invoice series). A manual series (managementMode MANUAL in GET /series)
+    needs a FIZ plan with custom series; without it, issuing is refused (403,
+    SUBSCRIPTION_CUSTOM_SERIES_NOT_AVAILABLE).
+    """
+    cae: NotRequired[ReadOnly[str]]
+    """Activity code (CAE) (optional). When it has 5 digits, it is reported to the AT with the
+    document.
+    """
+    notes: NotRequired[ReadOnly[str]]
+    """Document notes (optional), for example the table"""
+    items: ReadOnly[list[InvoiceItemDto]]
+    """Document lines, as on an invoice"""
+    summary: NotRequired[ReadOnly[InvoiceSummaryInputDto]]
+    """Summary with a global discount (optional)"""
+
+
 class CustomersControllerFindAllQuery(TypedDict):
     """Query parameters of GET /customers."""
 
@@ -1401,6 +1459,15 @@ class DownloadTransportDocumentPdfResponseDto(TypedDict):
     """PDF download URL"""
 
 
+class DownloadWorkingDocumentPdfResponseDto(TypedDict):
+    id: str
+    """PDF file ID"""
+    name: str | None
+    """PDF file name"""
+    url: str | None
+    """PDF download URL"""
+
+
 class EmailDeliveryStatus(TypedDict):
     """Delivery status: PENDING or SENT on its way out, DELIVERED once the recipient's server
     accepted it, BOUNCED if it came back, FAILED if it never left
@@ -1436,6 +1503,19 @@ class ErrorResponseDto(TypedDict):
     error: NotRequired[str]
     """HTTP status name. Present on errors raised before the request reaches the invoicing
     system.
+    """
+    atCode: NotRequired[str]
+    """Code of the AT request that failed (for example when issuing or cancelling a working
+    document): the AT's, or a communication code such as COMMUNICATION_ERROR. It does not by
+    itself mean the AT answered; see atOutcome.
+    """
+    atMessage: NotRequired[str]
+    """The AT's message, as the AT sent it, when the AT refused the request."""
+    atOutcome: NotRequired[Literal["REFUSED", "UNKNOWN"]]
+    """When a request to the AT fails: REFUSED if the AT itself answered with a refusal (nothing
+    was registered; you may repeat the request once the cause is fixed); UNKNOWN if there was
+    no answer from the AT, and the AT may have accepted the request. Without atOutcome, treat
+    the outcome as unknown.
     """
     timestamp: NotRequired[str]
     """When the error happened. Present when the error comes from the invoicing system."""
@@ -2037,6 +2117,10 @@ class InvoiceResponseDtoItemsItem(TypedDict):
     """With noteChangeKind: the quantity or unit price of the invoice line before this note."""
     noteChangeTo: float | None
     """With noteChangeKind: the quantity or unit price of the invoice line after this note."""
+    noteParentItemId: str | None
+    """Only on credit/debit note lines: the `id` of the corrected invoice line this line changes.
+    Absent on older notes and on notes created without naming the line.
+    """
     meta: InvoiceResponseDtoItemsItemMeta | None
     data: InvoiceResponseDtoItemsItemData | None
     kind: Literal["ADVANCE_DEDUCTION"] | None
@@ -3314,3 +3398,164 @@ class ValidateClientVatResponseDto(TypedDict):
     (any non-empty value returns true). If the VIES service is unavailable, the clientHasVat
     value provided in the request is returned
     """
+
+
+class WorkingDocumentResponseDtoCustomerData(TypedDict):
+    taxpayerNumber: str | None
+    name: str | None
+    email: str | None
+    address: str | None
+    postalCode: str | None
+    country: str | None
+    city: str | None
+
+
+class WorkingDocumentResponseDtoCustomer(TypedDict):
+    """Customer. Null when the document does not identify the customer (final consumer)."""
+
+    ref: str | None
+    data: WorkingDocumentResponseDtoCustomerData | None
+
+
+class WorkingDocumentResponseDtoItemsItemData(TypedDict):
+    name: str | None
+    description: str | None
+    unitPrice: float | None
+    unitType: str | None
+    taxRate: float | None
+    vatRate: str | None
+    vatExemptionReason: str | None
+    unitDiscountType: str | None
+    unitDiscountPercent: float | None
+    unitDiscountAmount: float | None
+
+
+class WorkingDocumentResponseDtoItemsItemMeta(TypedDict):
+    quantity: float | None
+    amountWithoutTax: float | None
+    amountWithTax: float | None
+    taxAmount: float | None
+    discountAmount: float | None
+    unitAmountWithoutTax: float | None
+    unitAmountWithTax: float | None
+
+
+class WorkingDocumentResponseDtoItemsItem(TypedDict):
+    ref: str | None
+    """Catalogue item identifier"""
+    meta: WorkingDocumentResponseDtoItemsItemMeta | None
+    data: WorkingDocumentResponseDtoItemsItemData | None
+
+
+class WorkingDocumentResponseDtoQrCode(TypedDict):
+    """The document's QR code (Portaria 195/2020), to print when the document is shown to the
+    customer. Null until issued.
+    """
+
+    data: str
+    """Content of the QR code, to generate it in your own system (e.g. on the receipt printer)"""
+    imageData: str
+    """The QR code as a PNG image in a data URL (data:image/png;base64,…), with a transparent
+    background
+    """
+
+
+class WorkingDocumentResponseDtoSeries(TypedDict):
+    ref: str | None
+    """Series identifier (the "id" from GET /series)"""
+    name: str | None
+    validationCode: str | None
+    """Series validation code assigned by the AT"""
+
+
+class WorkingDocumentResponseDtoSummary(TypedDict):
+    amountWithoutTax: float | None
+    amountWithTax: float | None
+    amountWithoutTaxWithoutDiscount: float | None
+    taxAmount: float | None
+    globalDiscountType: str | None
+    globalDiscountPercent: float | None
+    globalDiscountAmount: float | None
+    total: float | None
+
+
+class WorkingDocumentResponseDtoSyncWithAt(TypedDict):
+    """Reporting to the AT. A working document is reported while it is issued: if the AT refuses
+    it, issuing fails and the document stays a draft.
+    """
+
+    status: Literal["FAILED", "PROCESSING", "SYNCED"] | None
+    atCode: str | None
+    atMessage: str | None
+
+
+class WorkingDocumentResponseDto(TypedDict):
+    id: str
+    documentType: Literal["CM"]
+    """Working document type. CM: table check (consulta de mesa)."""
+    number: str | None
+    """Document number, assigned on issue (e.g. CM FIZ2026/12). On a draft, a provisional number
+    (CM DRAFT/XX).
+    """
+    status: Literal["CANCELED", "DRAFT", "ISSUED"] | None
+    """DRAFT (no fiscal effect), ISSUED (issued and reported to the AT) or CANCELED (cancelled
+    and reported to the AT).
+    """
+    atcud: str | None
+    """Unique document code (ATCUD), to print on the document. Null until issued."""
+    shortHash: str | None
+    """The 4 signature characters to print next to the certified-software line. Null until
+    issued.
+    """
+    date: str | None
+    currency: str | None
+    notes: str | None
+    cae: str | None
+    createdAt: str | None
+    issuedAt: str | None
+    """Issue date. Null on a draft."""
+    canceledAt: str | None
+    """Cancellation date, when cancelled."""
+    series: WorkingDocumentResponseDtoSeries | None
+    customer: WorkingDocumentResponseDtoCustomer | None
+    """Customer. Null when the document does not identify the customer (final consumer)."""
+    summary: WorkingDocumentResponseDtoSummary | None
+    items: list[WorkingDocumentResponseDtoItemsItem] | None
+    qrCode: WorkingDocumentResponseDtoQrCode | None
+    """The document's QR code (Portaria 195/2020), to print when the document is shown to the
+    customer. Null until issued.
+    """
+    syncWithAt: WorkingDocumentResponseDtoSyncWithAt | None
+    """Reporting to the AT. A working document is reported while it is issued: if the AT refuses
+    it, issuing fails and the document stays a draft.
+    """
+
+
+class WorkingDocumentsControllerFindAllQuery(TypedDict):
+    """Query parameters of GET /working-documents."""
+
+    offset: NotRequired[ReadOnly[float | None]]
+    """Number of records to skip (offset)"""
+    limit: NotRequired[ReadOnly[float | None]]
+    """Maximum number of records to return"""
+    sort: NotRequired[ReadOnly[str | None]]
+    """Sort: date, createdAt or issuedAt, optionally followed by :asc or :desc (e.g. date:desc,
+    newest first)
+    """
+    search: NotRequired[ReadOnly[str | None]]
+    """Search term (number, customer, item name, notes)"""
+    documentType: NotRequired[ReadOnly[Literal["CM"] | None]]
+    """Filter by document type"""
+    status: NotRequired[ReadOnly[Literal["CANCELED", "DRAFT", "ISSUED"] | None]]
+    """Filter by status"""
+    fromDate: NotRequired[ReadOnly[str | None]]
+    """Filter from this day (document date, in the company's time zone)"""
+    toDate: NotRequired[ReadOnly[str | None]]
+    """Filter up to this day, inclusive (document date, in the company's time zone)"""
+
+
+class WorkingDocumentsControllerGetPdfQuery(TypedDict):
+    """Query parameters of GET /working-documents/{id}/pdf."""
+
+    isDuplicate: NotRequired[ReadOnly[bool | None]]
+    """Mark PDF as duplicate"""
