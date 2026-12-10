@@ -1180,7 +1180,7 @@
             }
           },
           "400": {
-            "description": "Invalid data, or the named line is not on the invoice, the quantity exceeds what is left, the price is not below the current one, or the note total exceeds what the invoice has left to credit",
+            "description": "Invalid data, or the named line is not on the invoice, the quantity exceeds what is left, the price is not below the current one, an earlier note does not say which of the lines it changed, or the note total exceeds what the invoice has left to credit",
             "content": {
               "application/json": {
                 "schema": {
@@ -2523,7 +2523,7 @@
             }
           },
           "429": {
-            "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
+            "description": "The document was sent to this address less than 60 seconds ago (EMAIL_RATE_LIMITED)\n\nThe OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before repeating the request",
@@ -4979,6 +4979,1046 @@
         "summary": "Download pro forma PDF",
         "tags": [
           "Pro formas"
+        ]
+      }
+    },
+    "/working-documents": {
+      "post": {
+        "description": "Creates a working document as a draft. A draft has no number and no fiscal effect and is not reported to the AT; issue it with POST /working-documents/{id}/issue.\n\nA table check (CM, consulta de mesa) is the document that shows the customer the bill to check before the invoice. It is a working document (documento de conferência, Decree-Law 28/2019): it must be issued by certified software, with an ATCUD and a QR code, and reported to the AT. This applies to any bill shown to the customer to check, on paper or on a screen. A table check is not an invoice: when the customer pays, issue the invoice (simplified invoice or invoice-receipt) with POST /invoices.",
+        "operationId": "WorkingDocumentsController_create",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "description": "Optional idempotency key, recommended for safely retrying writes (a UUID, say). Retrying the request with the same key returns the original response instead of executing it again. At most 128 printable ASCII characters.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWorkingDocumentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Draft created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkingDocumentResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid data, or unknown item, customer or series (code ENTITY_NOT_FOUND)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A request with this idempotency key is still being processed, or the outcome of the first attempt is unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The idempotency key was already used with a different request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before repeating the request",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              },
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create working document",
+        "tags": [
+          "Working Documents"
+        ]
+      },
+      "get": {
+        "description": "Returns working documents with pagination and filters. By default, returns 20 records starting at offset 0.",
+        "operationId": "WorkingDocumentsController_findAll",
+        "parameters": [
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Number of records to skip (offset)",
+            "schema": {
+              "default": 0,
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of records to return",
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Sort: date, createdAt or issuedAt, optionally followed by :asc or :desc (e.g. date:desc, newest first)",
+            "schema": {
+              "example": "date:desc",
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search term (number, customer, item name, notes)",
+            "schema": {
+              "example": "Mesa 7",
+              "type": "string"
+            }
+          },
+          {
+            "name": "documentType",
+            "required": false,
+            "in": "query",
+            "description": "Filter by document type",
+            "schema": {
+              "example": "CM",
+              "type": "string",
+              "enum": [
+                "CM"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Filter by status",
+            "schema": {
+              "example": "ISSUED",
+              "type": "string",
+              "enum": [
+                "CANCELED",
+                "DRAFT",
+                "ISSUED"
+              ]
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "description": "Filter from this day (document date, in the company's time zone)",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "description": "Filter up to this day, inclusive (document date, in the company's time zone)",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of working documents",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkingDocumentResponseDto"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before repeating the request",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              },
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List working documents",
+        "tags": [
+          "Working Documents"
+        ]
+      }
+    },
+    "/working-documents/{id}/issue": {
+      "post": {
+        "description": "Issues a draft: numbers it in the series, signs it, generates the ATCUD and the QR code and reports it to the AT, all in the same request. The response carries number, atcud, shortHash and qrCode, the data to print when the document is shown to the customer. If registering it with the AT fails, issuing answers 502 (code AT_WORKING_DOCUMENT_SYNC_FAILED) with atOutcome. With atOutcome REFUSED the AT itself refused the document (the reason is in atCode and atMessage): it stays a draft and, once the cause is fixed, you can issue it again with a new Idempotency-Key. With atOutcome UNKNOWN, or without atOutcome (another 5xx error, a request left without a response), the outcome at the AT is unknown, even if an atCode comes back: the AT may have registered the document although it is still DRAFT in FIZ, and issuing again would register it once more under another number. In that case do not issue again; contact FIZ support with the response's X-Request-Id.\n\nRequires the company to be connected to the AT with automatic reporting on: a company that reports through the monthly SAF-T cannot issue working documents. The first time a document type is issued in a series, FIZ registers that series with the AT. If the series chosen at creation is no longer active, issuing is refused (400) before reaching the AT. Two issues in the same series do not run at once: while one runs, the other gets 429; repeat it with a new Idempotency-Key. One series per till or terminal avoids the wait. Not available with a test (sandbox) key.",
+        "operationId": "WorkingDocumentsController_issue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Working document identifier",
+            "schema": {
+              "example": "6900afc7e9a04d2adc897c68",
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "description": "Optional idempotency key, recommended for safely retrying writes (a UUID, say). Retrying the request with the same key returns the original response instead of executing it again. At most 128 printable ASCII characters.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Document issued and reported to the AT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkingDocumentResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The document is not a draft, the draft's series is no longer active, or the company does not have AT reporting on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Test (sandbox) key, or a manual series without the plan that includes it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Working document not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A request with this idempotency key is still being processed, or the outcome of the first attempt is unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The idempotency key was already used with a different request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The series is busy with another issue (RESOURCE_LOCKED, no Retry-After). Nothing was issued, but the Idempotency-Key has been used: repeat the issue with a new Idempotency-Key.\n\nThe OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before repeating the request",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              },
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Registering with the AT failed: atOutcome REFUSED (the AT refused; you may retry) or UNKNOWN (outcome unknown; do not retry). See the description",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Issue working document",
+        "tags": [
+          "Working Documents"
+        ]
+      }
+    },
+    "/working-documents/{id}/cancel": {
+      "post": {
+        "description": "Cancels an issued document and reports the cancellation to the AT. The document becomes CANCELED. Only issued (ISSUED) documents can be cancelled; a draft has no fiscal effect while it is not issued. Not available with a test (sandbox) key.",
+        "operationId": "WorkingDocumentsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Working document identifier",
+            "schema": {
+              "example": "6900afc7e9a04d2adc897c68",
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "description": "Optional idempotency key, recommended for safely retrying writes (a UUID, say). Retrying the request with the same key returns the original response instead of executing it again. At most 128 printable ASCII characters.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Document cancelled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkingDocumentResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The document is a draft or already cancelled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Test (sandbox) key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Working document not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A request with this idempotency key is still being processed, or the outcome of the first attempt is unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The idempotency key was already used with a different request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before repeating the request",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              },
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The AT refused or did not answer; the document is still issued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel working document",
+        "tags": [
+          "Working Documents"
+        ]
+      }
+    },
+    "/working-documents/{id}": {
+      "get": {
+        "description": "Returns one working document by its identifier.",
+        "operationId": "WorkingDocumentsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Working document identifier",
+            "schema": {
+              "example": "6900afc7e9a04d2adc897c68",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Document found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkingDocumentResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Working document not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before repeating the request",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              },
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get working document",
+        "tags": [
+          "Working Documents"
+        ]
+      }
+    },
+    "/working-documents/{id}/pdf": {
+      "get": {
+        "description": "Generates the PDF (A4) of a working document and returns the download link. An issued document carries the ATCUD, the QR code, the certified-software line and \"Este documento não serve de fatura\" (this document is not an invoice). A draft's PDF has no fiscal identification.",
+        "operationId": "WorkingDocumentsController_getPdf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Working document identifier",
+            "schema": {
+              "example": "6900afc7e9a04d2adc897c68",
+              "type": "string"
+            }
+          },
+          {
+            "name": "isDuplicate",
+            "required": false,
+            "in": "query",
+            "description": "Mark PDF as duplicate",
+            "schema": {
+              "default": false,
+              "example": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF generated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadWorkingDocumentPdfResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Working document not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before repeating the request",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              },
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download working document PDF",
+        "tags": [
+          "Working Documents"
         ]
       }
     },
@@ -9621,7 +10661,7 @@
           },
           "unitPriceWithVat": {
             "type": "number",
-            "description": "Unit price including VAT for this line (optional), instead of unitPrice. Converted to the price before VAT at the item's VAT rate, without rounding, so the VAT-inclusive total matches to the cent. Like unitPrice, it applies to this document only. Cannot be combined with an amount discount (discountType=AMOUNT), which is before VAT: use a percentage discount.",
+            "description": "Unit price including VAT for this line (optional), instead of unitPrice. Converted to the price before VAT at the line's VAT rate (the item's, or the one vatRate/vatTerritory state), without rounding, so the VAT-inclusive total matches to the cent. Like unitPrice, it applies to this document only. Cannot be combined with an amount discount (discountType=AMOUNT), which is before VAT: use a percentage discount.",
             "example": 3.47,
             "minimum": 0
           },
@@ -9659,6 +10699,32 @@
             "minimum": 0,
             "exclusiveMinimum": true,
             "maximum": 100
+          },
+          "vatRate": {
+            "type": "string",
+            "description": "This line's VAT category (optional): replaces the item's on this document only; the catalogue item is not changed. If omitted, the line follows the item. The rate (taxRate) is derived from the category and the territory. With EXEMPT, send vatExemptionReason. Not available on OSS items (ossCountry). On a line with automatic VAT, the category given makes this line manual.",
+            "enum": [
+              "EXEMPT",
+              "INTERMEDIATE",
+              "NORMAL",
+              "REDUCED"
+            ],
+            "example": "EXEMPT"
+          },
+          "vatExemptionReason": {
+            "type": "string",
+            "description": "This line's VAT exemption reason (code M01 to M99), only with vatRate=EXEMPT. Required when the line becomes exempt and the item has no reason of its own. Example: M01 for expenses paid in the name and on behalf of the client (art. 16(6)(c) CIVA). Takes the codes FIZ offers for the document's customer and the item's type; any other code (e.g. M16 to a Portuguese customer, reverse charge to a customer without a NIF) is refused with 400 before the document is saved.",
+            "example": "M01"
+          },
+          "vatTerritory": {
+            "type": "string",
+            "description": "This line's VAT territory (optional): CONTINENTAL, MADEIRA or AZORES. Bills the line at that territory's rate, on this document only. If omitted, the line follows the item's territory.",
+            "enum": [
+              "CONTINENTAL",
+              "MADEIRA",
+              "AZORES"
+            ],
+            "example": "MADEIRA"
           }
         },
         "required": [
@@ -9815,13 +10881,20 @@
             "example": "Invoice 118"
           },
           "items": {
-            "description": "List of invoice items",
+            "description": "List of invoice items. Each line references a catalogue item; price, discount, withholding and VAT can be set per line, for this document only. The example combines a taxed service and expenses paid on the client's behalf, exempt under M01.",
             "example": [
               {
                 "id": "68483e978073231c3947077c",
                 "quantity": 1,
                 "discountType": "PERCENT",
                 "discountPercent": 10
+              },
+              {
+                "id": "68483e978073231c3947077d",
+                "quantity": 1,
+                "unitPrice": 35,
+                "vatRate": "EXEMPT",
+                "vatExemptionReason": "M01"
               }
             ],
             "type": "array",
@@ -10256,6 +11329,12 @@
             "type": "number",
             "description": "With noteChangeKind: the quantity or unit price of the invoice line after this note.",
             "example": 3,
+            "nullable": true
+          },
+          "noteParentItemId": {
+            "type": "string",
+            "description": "Only on credit/debit note lines: the `id` of the corrected invoice line this line changes. Absent on older notes and on notes created without naming the line.",
+            "example": "6900afc7e9a04d2adc897c70",
             "nullable": true
           }
         },
@@ -10750,13 +11829,20 @@
             "example": "Invoice 118"
           },
           "items": {
-            "description": "List of invoice items",
+            "description": "List of invoice items. Each line references a catalogue item; price, discount, withholding and VAT can be set per line, for this document only. The example combines a taxed service and expenses paid on the client's behalf, exempt under M01.",
             "example": [
               {
                 "id": "68483e978073231c3947077c",
                 "quantity": 1,
                 "discountType": "PERCENT",
                 "discountPercent": 10
+              },
+              {
+                "id": "68483e978073231c3947077d",
+                "quantity": 1,
+                "unitPrice": 35,
+                "vatRate": "EXEMPT",
+                "vatExemptionReason": "M01"
               }
             ],
             "type": "array",
@@ -10964,12 +12050,17 @@
         "properties": {
           "itemId": {
             "type": "string",
-            "description": "Identifier of the item on the invoice line to correct (the invoice’s `items[].ref`). Each invoice line may appear only once. Advance deduction lines (`kind` ADVANCE_DEDUCTION) are never listed: on an item with a deduction, the note credits at most the item’s amount net of its deductions.",
+            "description": "Identifier of the item on the invoice line to correct (the invoice’s `items[].ref`). Required without `lineId`. Each invoice line may appear only once. Advance deduction lines (`kind` ADVANCE_DEDUCTION) are never listed: on an item with a deduction, the note credits at most the item’s amount net of its deductions.",
             "example": "68483e978073231c3947077c"
+          },
+          "lineId": {
+            "type": "string",
+            "description": "Identifier of the invoice line to correct (the invoice’s `items[].id`). Needed when the invoice has more than one line of the same item at the same VAT rate (with different discounts, for example); `itemId` and `taxRate` may then be left out, and must match the line when given.",
+            "example": "6900afc7e9a04d2adc897c70"
           },
           "taxRate": {
             "type": "number",
-            "description": "VAT rate of the line (e.g. 23). Only needed when the same item appears on the invoice on more than one line at different rates.",
+            "description": "VAT rate of the line (e.g. 23). Only needed when the same item appears on the invoice on more than one line at different rates and the line is not named by `lineId`. A line with no rate stored (some imported invoices) is named without taxRate.",
             "example": 23
           },
           "quantity": {
@@ -10982,10 +12073,7 @@
             "description": "New unit price (before VAT) of the line. The note credits the difference to the current price on the whole quantity still on the line. Must be below the current price by at least 0.01. Give quantity OR unitPrice, not both.",
             "example": 80
           }
-        },
-        "required": [
-          "itemId"
-        ]
+        }
       },
       "CreateCreditNoteDto": {
         "type": "object",
@@ -11042,7 +12130,7 @@
             "default": true
           },
           "items": {
-            "description": "Partial credit note: the invoice lines to correct and, on each, the returned quantity (`quantity`) or the new unit price (`unitPrice`). Lines not listed stay as they are. Quantities and prices start from the line as it stands after the credit/debit notes already issued on this invoice. If omitted, the note reverses the invoice in full.",
+            "description": "Partial credit note: the invoice lines to correct and, on each, the returned quantity (`quantity`) or the new unit price (`unitPrice`). Lines not listed stay as they are. Quantities and prices start from the line as it stands after the credit/debit notes already issued on this invoice. Each line is named by its item (`itemId`) or by the line itself (`lineId`). A partial note is refused on a line that an earlier note may have changed without saying which of the lines it changed (for example, notes raised in the app on lines without a catalogue item), because what is left on the line cannot be computed. If omitted, the note reverses the invoice in full.",
             "example": [
               {
                 "itemId": "68483e978073231c3947077c",
@@ -12777,6 +13865,95 @@
             "type": "string",
             "description": "PDF download URL",
             "example": "https://example.com/proposals/PF-FIZ2026-1.pdf",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "url"
+        ]
+      },
+      "CreateWorkingDocumentDto": {
+        "type": "object",
+        "properties": {
+          "documentType": {
+            "type": "string",
+            "description": "Working document type. CM: table check (consulta de mesa: the bill shown to the customer before the invoice, in a restaurant).",
+            "enum": [
+              "CM"
+            ],
+            "example": "CM"
+          },
+          "customerId": {
+            "type": "string",
+            "description": "Customer identifier (optional). Without a customer, the document is issued to a final consumer, the usual case for a table check.",
+            "example": "6863b1513117c5892ff55296"
+          },
+          "seriesId": {
+            "type": "string",
+            "description": "Series identifier (optional). Use the \"id\" returned by GET /series; a till or terminal usually has its own. The first time a document type is issued in a series, FIZ registers that series with the AT for that type. If omitted, the company's automatic series is used (not the default invoice series). A manual series (managementMode MANUAL in GET /series) needs a FIZ plan with custom series; without it, issuing is refused (403, SUBSCRIPTION_CUSTOM_SERIES_NOT_AVAILABLE).",
+            "example": "68483b3fa19e44171e3d0808"
+          },
+          "cae": {
+            "type": "string",
+            "description": "Activity code (CAE) (optional). When it has 5 digits, it is reported to the AT with the document.",
+            "example": "56101"
+          },
+          "notes": {
+            "type": "string",
+            "description": "Document notes (optional), for example the table",
+            "example": "Mesa 7"
+          },
+          "items": {
+            "description": "Document lines, as on an invoice",
+            "example": [
+              {
+                "id": "68483e978073231c3947077c",
+                "quantity": 2
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceItemDto"
+            }
+          },
+          "summary": {
+            "description": "Summary with a global discount (optional)",
+            "example": {
+              "globalDiscountType": "PERCENT",
+              "globalDiscountPercent": 10
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceSummaryInputDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "documentType",
+          "items"
+        ]
+      },
+      "DownloadWorkingDocumentPdfResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "PDF file ID",
+            "example": "68483b3fa19e44171e3d0808"
+          },
+          "name": {
+            "type": "string",
+            "description": "PDF file name",
+            "example": "CM-FIZ2026-12.pdf",
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "description": "PDF download URL",
+            "example": "https://example.com/working-documents/CM-FIZ2026-12.pdf",
             "nullable": true
           }
         },
@@ -15407,6 +16584,23 @@
             "description": "HTTP status name. Present on errors raised before the request reaches the invoicing system.",
             "example": "Bad Request"
           },
+          "atCode": {
+            "type": "string",
+            "description": "Code of the AT request that failed (for example when issuing or cancelling a working document): the AT's, or a communication code such as COMMUNICATION_ERROR. It does not by itself mean the AT answered; see atOutcome.",
+            "example": "-3"
+          },
+          "atMessage": {
+            "type": "string",
+            "description": "The AT's message, as the AT sent it, when the AT refused the request."
+          },
+          "atOutcome": {
+            "type": "string",
+            "enum": [
+              "REFUSED",
+              "UNKNOWN"
+            ],
+            "description": "When a request to the AT fails: REFUSED if the AT itself answered with a refusal (nothing was registered; you may repeat the request once the cause is fixed); UNKNOWN if there was no answer from the AT, and the AT may have accepted the request. Without atOutcome, treat the outcome as unknown."
+          },
           "timestamp": {
             "type": "string",
             "format": "date-time",
@@ -16025,6 +17219,11 @@
                   "description": "With noteChangeKind: the quantity or unit price of the invoice line after this note.",
                   "nullable": true
                 },
+                "noteParentItemId": {
+                  "type": "string",
+                  "description": "Only on credit/debit note lines: the `id` of the corrected invoice line this line changes. Absent on older notes and on notes created without naming the line.",
+                  "nullable": true
+                },
                 "meta": {
                   "type": "object",
                   "properties": {
@@ -16201,6 +17400,7 @@
                 "noteChangeKind",
                 "noteChangeFrom",
                 "noteChangeTo",
+                "noteParentItemId",
                 "meta",
                 "data",
                 "kind",
@@ -16848,6 +18048,428 @@
           "items"
         ]
       },
+      "WorkingDocumentResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "6900afc7e9a04d2adc897c68"
+          },
+          "documentType": {
+            "type": "string",
+            "enum": [
+              "CM"
+            ],
+            "description": "Working document type. CM: table check (consulta de mesa).",
+            "example": "CM"
+          },
+          "number": {
+            "type": "string",
+            "description": "Document number, assigned on issue (e.g. CM FIZ2026/12). On a draft, a provisional number (CM DRAFT/XX).",
+            "example": "CM FIZ2026/12",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CANCELED",
+              "DRAFT",
+              "ISSUED",
+              null
+            ],
+            "description": "DRAFT (no fiscal effect), ISSUED (issued and reported to the AT) or CANCELED (cancelled and reported to the AT).",
+            "example": "ISSUED",
+            "nullable": true
+          },
+          "atcud": {
+            "type": "string",
+            "description": "Unique document code (ATCUD), to print on the document. Null until issued.",
+            "example": "JFKDL8PQ-12",
+            "nullable": true
+          },
+          "shortHash": {
+            "type": "string",
+            "description": "The 4 signature characters to print next to the certified-software line. Null until issued.",
+            "example": "Um0S",
+            "nullable": true
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-09T12:00:00.000Z",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string",
+            "example": "EUR",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "example": "Mesa 7",
+            "nullable": true
+          },
+          "cae": {
+            "type": "string",
+            "example": "56101",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Issue date. Null on a draft.",
+            "nullable": true
+          },
+          "canceledAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Cancellation date, when cancelled.",
+            "nullable": true
+          },
+          "series": {
+            "type": "object",
+            "properties": {
+              "ref": {
+                "type": "string",
+                "description": "Series identifier (the \"id\" from GET /series)",
+                "nullable": true
+              },
+              "name": {
+                "type": "string",
+                "example": "FIZ2026",
+                "nullable": true
+              },
+              "validationCode": {
+                "type": "string",
+                "description": "Series validation code assigned by the AT",
+                "nullable": true
+              }
+            },
+            "nullable": true,
+            "required": [
+              "ref",
+              "name",
+              "validationCode"
+            ]
+          },
+          "customer": {
+            "type": "object",
+            "description": "Customer. Null when the document does not identify the customer (final consumer).",
+            "properties": {
+              "ref": {
+                "type": "string",
+                "nullable": true
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "taxpayerNumber": {
+                    "type": "string",
+                    "example": "123456789",
+                    "nullable": true
+                  },
+                  "name": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "email": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "address": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "postalCode": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "country": {
+                    "type": "string",
+                    "example": "PT",
+                    "nullable": true
+                  },
+                  "city": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                },
+                "nullable": true,
+                "required": [
+                  "taxpayerNumber",
+                  "name",
+                  "email",
+                  "address",
+                  "postalCode",
+                  "country",
+                  "city"
+                ]
+              }
+            },
+            "nullable": true,
+            "required": [
+              "ref",
+              "data"
+            ]
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "amountWithoutTax": {
+                "type": "number",
+                "example": 30.89,
+                "nullable": true
+              },
+              "amountWithTax": {
+                "type": "number",
+                "example": 34.9,
+                "nullable": true
+              },
+              "amountWithoutTaxWithoutDiscount": {
+                "type": "number",
+                "example": 30.89,
+                "nullable": true
+              },
+              "taxAmount": {
+                "type": "number",
+                "example": 4.01,
+                "nullable": true
+              },
+              "globalDiscountType": {
+                "type": "string",
+                "example": "PERCENT",
+                "nullable": true
+              },
+              "globalDiscountPercent": {
+                "type": "number",
+                "nullable": true
+              },
+              "globalDiscountAmount": {
+                "type": "number",
+                "nullable": true
+              },
+              "total": {
+                "type": "number",
+                "example": 34.9,
+                "nullable": true
+              }
+            },
+            "nullable": true,
+            "required": [
+              "amountWithoutTax",
+              "amountWithTax",
+              "amountWithoutTaxWithoutDiscount",
+              "taxAmount",
+              "globalDiscountType",
+              "globalDiscountPercent",
+              "globalDiscountAmount",
+              "total"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ref": {
+                  "type": "string",
+                  "description": "Catalogue item identifier",
+                  "nullable": true
+                },
+                "meta": {
+                  "type": "object",
+                  "properties": {
+                    "quantity": {
+                      "type": "number",
+                      "example": 2,
+                      "nullable": true
+                    },
+                    "amountWithoutTax": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "amountWithTax": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "taxAmount": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "discountAmount": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "unitAmountWithoutTax": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "unitAmountWithTax": {
+                      "type": "number",
+                      "nullable": true
+                    }
+                  },
+                  "nullable": true,
+                  "required": [
+                    "quantity",
+                    "amountWithoutTax",
+                    "amountWithTax",
+                    "taxAmount",
+                    "discountAmount",
+                    "unitAmountWithoutTax",
+                    "unitAmountWithTax"
+                  ]
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "example": "Bitoque",
+                      "nullable": true
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "unitPrice": {
+                      "type": "number",
+                      "example": 11.5,
+                      "nullable": true
+                    },
+                    "unitType": {
+                      "type": "string",
+                      "example": "UNIT",
+                      "nullable": true
+                    },
+                    "taxRate": {
+                      "type": "number",
+                      "example": 13,
+                      "nullable": true
+                    },
+                    "vatRate": {
+                      "type": "string",
+                      "example": "INTERMEDIATE",
+                      "nullable": true
+                    },
+                    "vatExemptionReason": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "unitDiscountType": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "unitDiscountPercent": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "unitDiscountAmount": {
+                      "type": "number",
+                      "nullable": true
+                    }
+                  },
+                  "nullable": true,
+                  "required": [
+                    "name",
+                    "description",
+                    "unitPrice",
+                    "unitType",
+                    "taxRate",
+                    "vatRate",
+                    "vatExemptionReason",
+                    "unitDiscountType",
+                    "unitDiscountPercent",
+                    "unitDiscountAmount"
+                  ]
+                }
+              },
+              "required": [
+                "ref",
+                "meta",
+                "data"
+              ]
+            },
+            "nullable": true
+          },
+          "qrCode": {
+            "type": "object",
+            "description": "The document's QR code (Portaria 195/2020), to print when the document is shown to the customer. Null until issued.",
+            "properties": {
+              "data": {
+                "type": "string",
+                "description": "Content of the QR code, to generate it in your own system (e.g. on the receipt printer)"
+              },
+              "imageData": {
+                "type": "string",
+                "description": "The QR code as a PNG image in a data URL (data:image/png;base64,…), with a transparent background"
+              }
+            },
+            "nullable": true,
+            "required": [
+              "data",
+              "imageData"
+            ]
+          },
+          "syncWithAt": {
+            "type": "object",
+            "description": "Reporting to the AT. A working document is reported while it is issued: if the AT refuses it, issuing fails and the document stays a draft.",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "FAILED",
+                  "PROCESSING",
+                  "SYNCED",
+                  null
+                ],
+                "example": "SYNCED",
+                "nullable": true
+              },
+              "atCode": {
+                "type": "string",
+                "nullable": true
+              },
+              "atMessage": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "nullable": true,
+            "required": [
+              "status",
+              "atCode",
+              "atMessage"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "documentType",
+          "number",
+          "status",
+          "atcud",
+          "shortHash",
+          "date",
+          "currency",
+          "notes",
+          "cae",
+          "createdAt",
+          "issuedAt",
+          "canceledAt",
+          "series",
+          "customer",
+          "summary",
+          "items",
+          "qrCode",
+          "syncWithAt"
+        ]
+      },
       "BankConnectionResponseDto": {
         "type": "object",
         "properties": {
@@ -16965,7 +18587,7 @@
   },
   "info": {
     "title": "FIZ Public API",
-    "description": "FIZ's public REST API for issuing and managing invoices, customers, and items.\n\n## Authentication\nAPI-key access requires an API key in the `x-api-key` header.\nEach key belongs to one account/NIF and issues only for that account. Create your key at\n[app.fiz.co/settings/integrations](https://app.fiz.co/settings/integrations).\n\nBuilding an integration for customers? Follow the [partner app guide](/docs/apps) for a working example, OAuth, signup, permissions and retries.\nRegistered apps can also use `Authorization: Bearer <access_token>` with resource `https://api.fiz.co`. Create an app at [Settings → Integrations](https://app.fiz.co/settings/integrations) and request explicit company consent. Never send a bearer and an API key together. A token for `/mcp` is not valid for REST.\n\nOAuth supports invoices, customers and items (`invoicing.read`, `invoicing.write`, `invoicing.issue`), plus `GET /company` and `GET /series` (`company.read`). `GET /exports/saft-pt` requires the independent, explicitly requested `saft_pt.export` scope. Other routes require an API key. Registered apps read their own records; `invoicing.read_all` additionally permits company-wide reads, without permission to modify other records. Customer cards are separate for each app, even for the same tax number.\n\nBefore issuing, check `GET /company` for readiness reasons and send the draft’s `updatedAt` as `expectedUpdatedAt` in the issue body. A changed draft is rejected. Readiness is a preliminary check, not a guarantee for a particular document. OAuth grants share a 300-request/minute budget across API replicas; a 429 carries `Retry-After`.\n\n## Sandbox\nRehearse the whole flow (series, issuing, receipts, credit notes, PDFs) with no fiscal effect. On the API page in\n[Settings → Integrations](https://app.fiz.co/settings/integrations) the owner of the company creates a **sandbox**,\na test copy of the company on the AT test environment, and its test keys, which start with `fiz_test_`.\n\n- Same base URL and requests: the key alone decides where a request goes. `GET /company` answers `\"environment\": \"sandbox\"`.\n- Documents are reported to the AT **test** environment only and never appear in e-Fatura. PDFs carry\n  \"DOCUMENTO DE TESTE — SEM VALIDADE FISCAL\" and certification number 9999; series names get a random suffix.\n- Only the company profile and its AT connection are copied: create customers and items yourself. The company must be connected to the AT.\n- Not available with a test key: bank endpoints, MCP and OAuth apps, email, payment links, issuing transport and\n  working documents. Recurring schedules are stored but never run.\n- A reset (at most 3 per 24 hours; deleting and creating again counts) wipes the sandbox and changes every id and key.\n\n## Issuing flow\nInvoices are first created as a **draft** (`POST /invoices`) and are only reported to the\nPortuguese tax authority (AT) at the moment of **issuance** (`POST /invoices/{id}/issue`). You\ncan validate all the data — and even generate the PDF — before issuing. Drafts never reach the AT;\nto rehearse issuing itself, use the sandbox (above).\n\n## Series and PDF templates\n- **Series** — list the account’s series at `GET /series` and pass the relevant `id` in the\n  `seriesId` field when creating an invoice to issue it in a specific series. If omitted, the\n  default series is used.\n- **PDF templates** — list templates at `GET /templates` and pass the relevant `id` in\n  `GET /invoices/{id}/pdf?templateId=...` to generate the PDF with that template. To install a\n  template in another company or the sandbox, export it with `GET /templates/{id}` and import it\n  with `POST /templates`. A template a partner application installs is its own: only it sees the\n  template, and it prints only the documents that application issued. How to build, check and\n  install templates: the [PDF template guide](/docs/templates); how they are made: the\n  [template reference](/docs/templates/reference).\n\n## Recurring invoices\nA schedule is an invoice template that FIZ issues — and reports to AT — on its own, at the\nfrequency you set (`POST /invoices/scheduled`: `MONTHLY` on day 1, `WEEKLY` on Monday, …).\nManage it from your system: `PATCH /invoices/scheduled/{id}` changes the frequency, dates or\nauto-send, or pauses and resumes it (`status`); `DELETE` ends it. Every document a schedule\nissues carries its id as `scheduleTemplateId`, so `GET /invoices?scheduleTemplateId=...`\nlists exactly what went out — that is how to reconcile. Requires a plan with recurring invoices.\n\n## Idempotency\nEvery write endpoint accepts an optional `Idempotency-Key` (a UUID, say), recommended for safe retries. Retrying a\nrequest with the same key returns the original response instead of executing it again — so a\ntimeout or a dropped connection never costs you a duplicate invoice. Send a new key for a new\nrequest. Keys are scoped to your API key (or to the app, authorizing user and company for registered REST clients) and are remembered for 30 days.\n\n- A replayed response carries `Idempotent-Replayed: true` and repeats the original status code.\n- Reusing a key with a different request body is rejected with `422`.\n- `409` means the first attempt is still running (retry with the same key, honouring `Retry-After`)\n  or that its outcome is unknown — check whether it took effect, then retry with a **new** key.\n\nA request we rejected before sending it on (a `400` from validation) leaves the key free to reuse.\nAny other failure — including one the invoicing backend reports — may already have taken effect, so\nthe key is spent: check the result, then use a new key. Correcting a rejected payload is a new\nrequest, so give it a new key.\n\nWrites without the header execute without replay protection. If a response is lost, check the result before repeating an unkeyed request.\n\n## Errors\nEvery error answers with a `4xx` or `5xx` status and one JSON shape: `statusCode`, `message` and,\nwhen the invoicing system refused the request, a `code`. Branch on the status and on `code`; the\n`message` is for people and its wording may change. When request validation fails, `message` is a\nlist with one line per field.\n\nEvery response carries an `X-Request-Id` header. Quote it when you contact support about a request.\n\n## Specification\nOpenAPI is available at [`/-json`](/-json) and [`/-yaml`](/-yaml), ideal for generating a REST\nclient.\nOfficial libraries: TypeScript (`npm install @fiz-co/sdk`), Python (`pip install fiz-sdk`)\nand PHP (`composer require fiz-co/sdk`); see [Libraries](/docs/libraries).\nFor AI coding agents: [`/llms.txt`](/llms.txt) indexes Markdown editions of these docs.\n\nWhat changed and when: the [API changelog](/docs/changelog), dated, newest first, with an\n[Atom feed](/docs/changelog.xml) to follow it.\n\n## For Claude and ChatGPT (MCP connector)\nFIZ is also an **MCP server**: connect it once and your assistant reads your documents, drafts\ninvoices and — only after you confirm each one — issues them.\n\nServer URL: `https://api.fiz.co/mcp`\n\n- **Claude** (web, desktop, mobile) — Settings → Connectors → *Add custom connector*, paste the URL,\n  then sign in to FIZ and choose the company and permissions.\n- **ChatGPT** — Settings → Apps & Connectors → *Create*, paste the URL, sign in to FIZ.\n- **Claude Code** — `claude mcp add --transport http fiz https://api.fiz.co/mcp`, then `/mcp` → Authenticate.\n\nNo API key is involved: access is an OAuth connection you can revoke at any time in\n[app.fiz.co/settings/integrations](https://app.fiz.co/settings/integrations). Details, permissions\nand the list of tools: [api.fiz.co/docs/mcp](/docs/mcp).\n\nPrefer a coding agent with shell access? The open-source *skill*\n[FIZ-co/fiz-invoicing-skill](https://github.com/FIZ-co/fiz-invoicing-skill) (MIT) drives this REST API instead.",
+    "description": "FIZ's public REST API for issuing and managing invoices, customers, and items.\n\n## Authentication\nAPI-key access requires an API key in the `x-api-key` header.\nEach key belongs to one account/NIF and issues only for that account. Create your key at\n[app.fiz.co/settings/integrations](https://app.fiz.co/settings/integrations).\n\nBuilding an integration for customers? Follow the [partner app guide](/docs/apps) for a working example, OAuth, signup, permissions and retries.\nRegistered apps can also use `Authorization: Bearer <access_token>` with resource `https://api.fiz.co`. Create an app at [Settings → Integrations](https://app.fiz.co/settings/integrations) and request explicit company consent. Never send a bearer and an API key together. A token for `/mcp` is not valid for REST.\n\nOAuth supports invoices, transport documents, working documents, customers and items (`invoicing.read`, `invoicing.write`, `invoicing.issue`), plus `GET /company` and `GET /series` (`company.read`). `GET /exports/saft-pt` requires the independent, explicitly requested `saft_pt.export` scope. Other routes require an API key. Registered apps read their own records; `invoicing.read_all` additionally permits company-wide reads, without permission to modify other records. Customer cards are separate for each app, even for the same tax number.\n\nBefore issuing, check `GET /company` for readiness reasons and send the draft’s `updatedAt` as `expectedUpdatedAt` in the issue body. A changed draft is rejected. Readiness is a preliminary check, not a guarantee for a particular document. OAuth grants share a 300-request/minute budget across API replicas; a 429 carries `Retry-After`.\n\n## Sandbox\nRehearse the whole flow (series, issuing, receipts, credit notes, PDFs) with no fiscal effect. On the API page in\n[Settings → Integrations](https://app.fiz.co/settings/integrations) the owner of the company creates a **sandbox**,\na test copy of the company on the AT test environment, and its test keys, which start with `fiz_test_`.\n\n- Same base URL and requests: the key alone decides where a request goes. `GET /company` answers `\"environment\": \"sandbox\"`.\n- Documents are reported to the AT **test** environment only and never appear in e-Fatura. PDFs carry\n  \"DOCUMENTO DE TESTE — SEM VALIDADE FISCAL\" and certification number 9999; series names get a random suffix.\n- Only the company profile and its AT connection are copied: create customers and items yourself. The company must be connected to the AT.\n- Not available with a test key: bank endpoints, OAuth apps, email, payment links, issuing transport and\n  working documents. Recurring schedules are stored but never run.\n- The [MCP server](https://api.fiz.co/docs/mcp) accepts a test key in the `x-api-key` header: its invoicing tools then act on the sandbox.\n- A reset (at most 3 per 24 hours; deleting and creating again counts) wipes the sandbox and changes every id and key.\n\n## Issuing flow\nInvoices are first created as a **draft** (`POST /invoices`) and are only reported to the\nPortuguese tax authority (AT) at the moment of **issuance** (`POST /invoices/{id}/issue`). You\ncan validate all the data — and even generate the PDF — before issuing. Drafts never reach the AT;\nto rehearse issuing itself, use the sandbox (above).\n\n## Series and PDF templates\n- **Series** — list the account’s series at `GET /series` and pass the relevant `id` in the\n  `seriesId` field when creating an invoice to issue it in a specific series. If omitted, the\n  default series is used.\n- **PDF templates** — list templates at `GET /templates` and pass the relevant `id` in\n  `GET /invoices/{id}/pdf?templateId=...` to generate the PDF with that template. To install a\n  template in another company or the sandbox, export it with `GET /templates/{id}` and import it\n  with `POST /templates`. A template a partner application installs is its own: only it sees the\n  template, and it prints only the documents that application issued. How to build, check and\n  install templates: the [PDF template guide](/docs/templates); how they are made: the\n  [template reference](/docs/templates/reference).\n\n## Recurring invoices\nA schedule is an invoice template that FIZ issues — and reports to AT — on its own, at the\nfrequency you set (`POST /invoices/scheduled`: `MONTHLY` on day 1, `WEEKLY` on Monday, …).\nManage it from your system: `PATCH /invoices/scheduled/{id}` changes the frequency, dates or\nauto-send, or pauses and resumes it (`status`); `DELETE` ends it. Every document a schedule\nissues carries its id as `scheduleTemplateId`, so `GET /invoices?scheduleTemplateId=...`\nlists exactly what went out — that is how to reconcile. Requires a plan with recurring invoices.\n\n## Idempotency\nEvery write endpoint accepts an optional `Idempotency-Key` (a UUID, say), recommended for safe retries. Retrying a\nrequest with the same key returns the original response instead of executing it again — so a\ntimeout or a dropped connection never costs you a duplicate invoice. Send a new key for a new\nrequest. Keys are scoped to your API key (or to the app, authorizing user and company for registered REST clients) and are remembered for 30 days.\n\n- A replayed response carries `Idempotent-Replayed: true` and repeats the original status code.\n- Reusing a key with a different request body is rejected with `422`.\n- `409` means the first attempt is still running (retry with the same key, honouring `Retry-After`)\n  or that its outcome is unknown — check whether it took effect, then retry with a **new** key.\n\nA request we rejected before sending it on (a `400` from validation) leaves the key free to reuse.\nAny other failure — including one the invoicing backend reports — may already have taken effect, so\nthe key is spent: check the result, then use a new key. Correcting a rejected payload is a new\nrequest, so give it a new key.\n\nWrites without the header execute without replay protection. If a response is lost, check the result before repeating an unkeyed request.\n\n## Errors\nEvery error answers with a `4xx` or `5xx` status and one JSON shape: `statusCode`, `message` and,\nwhen the invoicing system refused the request, a `code`. Branch on the status and on `code`; the\n`message` is for people and its wording may change. When request validation fails, `message` is a\nlist with one line per field.\n\nEvery response carries an `X-Request-Id` header. Quote it when you contact support about a request.\n\n## Specification\nOpenAPI is available at [`/-json`](/-json) and [`/-yaml`](/-yaml), ideal for generating a REST\nclient.\nOfficial libraries: TypeScript (`npm install @fiz-co/sdk`), Python (`pip install fiz-sdk`)\nand PHP (`composer require fiz-co/sdk`); see [Libraries](/docs/libraries).\nFor AI coding agents: [`/llms.txt`](/llms.txt) indexes Markdown editions of these docs.\n\nWhat changed and when: the [API changelog](/docs/changelog), dated, newest first, with an\n[Atom feed](/docs/changelog.xml) to follow it.\n\n## For Claude and ChatGPT (MCP connector)\nFIZ is also an **MCP server**: connect it once and your assistant reads your documents, drafts\ninvoices and — only after you confirm each one — issues them.\n\nServer URL: `https://api.fiz.co/mcp`\n\n- **Claude** (web, desktop, mobile) — Settings → Connectors → *Add custom connector*, paste the URL,\n  then sign in to FIZ and choose the company and permissions.\n- **ChatGPT** — Settings → Apps & Connectors → *Create*, paste the URL, sign in to FIZ.\n- **Claude Code** — `claude mcp add --transport http fiz https://api.fiz.co/mcp`, then `/mcp` → Authenticate.\n\nNo API key is involved: access is an OAuth connection you can revoke at any time in\n[app.fiz.co/settings/integrations](https://app.fiz.co/settings/integrations). Details, permissions\nand the list of tools: [api.fiz.co/docs/mcp](/docs/mcp).\n\nPrefer a coding agent with shell access? The open-source *skill*\n[FIZ-co/fiz-invoicing-skill](https://github.com/FIZ-co/fiz-invoicing-skill) (MIT) drives this REST API instead.",
     "version": "1.1",
     "contact": {
       "name": "Get an API key",

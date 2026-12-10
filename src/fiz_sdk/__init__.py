@@ -67,6 +67,7 @@ from .resources import (
     Templates,
     TransportDocuments,
     Vat,
+    WorkingDocuments,
 )
 from .resources import (
     Company as CompanyResource,
@@ -89,6 +90,7 @@ class Fiz(TypedCalls):
     recurring_invoices: RecurringInvoices
     proposals: Proposals
     transport_documents: TransportDocuments
+    working_documents: WorkingDocuments
     customers: Customers
     items: Items
     series: Series
@@ -126,6 +128,7 @@ class Fiz(TypedCalls):
         self.recurring_invoices = RecurringInvoices(self._client)
         self.proposals = Proposals(self._client)
         self.transport_documents = TransportDocuments(self._client)
+        self.working_documents = WorkingDocuments(self._client)
         self.customers = Customers(self._client)
         self.items = Items(self._client)
         self.series = Series(self._client)

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 
@@ -18,6 +18,15 @@ class FizApiError(FizError):
     code: str | None
     """Stable, machine-readable reason, when the invoicing system refused the request
     (e.g. `ENTITY_NOT_FOUND`). Absent on request validation and authentication errors."""
+    at_outcome: Literal["REFUSED", "UNKNOWN"] | None
+    """When a request to the AT failed (issuing or cancelling a document that is reported to
+    it): `REFUSED` if the AT answered with a refusal, so nothing was registered and the
+    request may be repeated once the cause is fixed; `UNKNOWN` if the AT's answer is not
+    known, so the document may have been registered and must not be sent again blindly."""
+    at_code: str | None
+    """Code of the AT request that failed: the AT's own, or a communication code."""
+    at_message: str | None
+    """The AT's message, as the AT sent it, when it refused the request."""
     messages: list[str]
     """Every message of the response: one per field when validation fails."""
     request_id: str | None
@@ -48,6 +57,12 @@ class FizApiError(FizError):
         self.headers = headers
         self.messages = messages
         self.code = _code_of(body)
+        outcome = _string_field(body, "atOutcome")
+        self.at_outcome = (
+            "REFUSED" if outcome == "REFUSED" else "UNKNOWN" if outcome == "UNKNOWN" else None
+        )
+        self.at_code = _string_field(body, "atCode")
+        self.at_message = _string_field(body, "atMessage")
         self.request_id = headers.get("x-request-id")
         self.idempotency_key = idempotency_key
 
@@ -148,7 +163,11 @@ def _messages_of(body: Any) -> list[str]:
 
 
 def _code_of(body: Any) -> str | None:
+    return _string_field(body, "code")
+
+
+def _string_field(body: Any, name: str) -> str | None:
     if not isinstance(body, dict):
         return None
-    code = body.get("code")
-    return code if isinstance(code, str) and code else None
+    value = body.get(name)
+    return value if isinstance(value, str) and value else None

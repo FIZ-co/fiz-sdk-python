@@ -197,6 +197,38 @@ class TestErrors:
         assert caught.value.code is None
         assert UUID.match(caught.value.idempotency_key or "")
 
+    def test_carries_the_at_outcome_of_a_failed_issue_and_does_not_repeat_it(self) -> None:
+        mock = mock_fiz(
+            [
+                Reply(
+                    502,
+                    {
+                        "statusCode": 502,
+                        "message": "The AT refused the document",
+                        "code": "AT_WORKING_DOCUMENT_SYNC_FAILED",
+                        "atOutcome": "REFUSED",
+                        "atCode": "-3",
+                        "atMessage": "Documento inválido",
+                    },
+                )
+            ]
+        )
+        with pytest.raises(FizServerError) as caught:
+            mock.fiz.working_documents.issue("wd1")
+        assert caught.value.code == "AT_WORKING_DOCUMENT_SYNC_FAILED"
+        assert caught.value.at_outcome == "REFUSED"
+        assert caught.value.at_code == "-3"
+        assert caught.value.at_message == "Documento inválido"
+        assert len(mock.requests) == 1
+
+    def test_leaves_the_at_fields_empty_when_absent_or_unknown(self) -> None:
+        mock = mock_fiz([Reply(502, {"statusCode": 502, "message": "x", "atOutcome": "MAYBE"})])
+        with pytest.raises(FizApiError) as caught:
+            mock.fiz.working_documents.issue("wd1")
+        assert caught.value.at_outcome is None
+        assert caught.value.at_code is None
+        assert caught.value.at_message is None
+
     def test_maps_401_and_5xx(self) -> None:
         mock = mock_fiz(
             [

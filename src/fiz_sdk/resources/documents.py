@@ -5,9 +5,11 @@ from .._compat import Unpack
 from ..generated.schemas import (
     CreateProposalDto,
     CreateTransportDocumentDto,
+    CreateWorkingDocumentDto,
     DeleteProposalResponseDto,
     DownloadProposalPdfResponseDto,
     DownloadTransportDocumentPdfResponseDto,
+    DownloadWorkingDocumentPdfResponseDto,
     IssueTransportDocumentDto,
     ProposalResponseDto,
     ProposalsControllerFindAllQuery,
@@ -16,6 +18,9 @@ from ..generated.schemas import (
     TransportDocumentsControllerFindAllQuery,
     TransportDocumentsControllerGetPdfQuery,
     UpdateTransportDocumentDto,
+    WorkingDocumentResponseDto,
+    WorkingDocumentsControllerFindAllQuery,
+    WorkingDocumentsControllerGetPdfQuery,
 )
 from ..options import RequestOptions
 from ..pagination import DEFAULT_PAGE_SIZE, paginate_by_offset
@@ -147,6 +152,78 @@ class TransportDocuments(Resource):
         self,
         id: str,
         query: TransportDocumentsControllerGetPdfQuery | None = None,
+        **options: Unpack[RequestOptions],
+    ) -> bytes:
+        file = self.pdf(id, query, **options)
+        return self._client.download(
+            require_url(file.get("url"), id), timeout=options.get("timeout")
+        )
+
+
+class WorkingDocuments(Resource):
+    """Working documents: table checks (CM, consulta de mesa), the bill shown to the customer
+    to check before the invoice. Created as drafts (no fiscal effect); issuing numbers the
+    document and reports it to the AT. A table check is not an invoice: when the customer
+    pays, issue the invoice with `invoices.create` and `invoices.issue`."""
+
+    def create(
+        self, body: CreateWorkingDocumentDto, **options: Unpack[RequestOptions]
+    ) -> WorkingDocumentResponseDto:
+        """Creates a draft. Not reported to the AT until `issue`."""
+        return self._client.call("WorkingDocumentsController_create", body=body, **options)
+
+    def list(
+        self,
+        query: WorkingDocumentsControllerFindAllQuery | None = None,
+        **options: Unpack[RequestOptions],
+    ) -> builtins.list[WorkingDocumentResponseDto]:
+        return self._client.call("WorkingDocumentsController_findAll", query=query, **options)
+
+    def list_all(
+        self,
+        query: WorkingDocumentsControllerFindAllQuery | None = None,
+        *,
+        page_size: int = DEFAULT_PAGE_SIZE,
+        **options: Unpack[RequestOptions],
+    ) -> Iterator[WorkingDocumentResponseDto]:
+        return paginate_by_offset(lambda page: self.list(page, **options), query, page_size)
+
+    def retrieve(self, id: str, **options: Unpack[RequestOptions]) -> WorkingDocumentResponseDto:
+        return self._client.call("WorkingDocumentsController_findOne", path={"id": id}, **options)
+
+    def issue(self, id: str, **options: Unpack[RequestOptions]) -> WorkingDocumentResponseDto:
+        """Issues a draft: numbers it, adds the ATCUD and QR code and reports it to the AT.
+        **Fiscal and irreversible** (with a production key).
+
+        When the AT is not reached cleanly the API answers 502
+        (`AT_WORKING_DOCUMENT_SYNC_FAILED`): with `at_outcome` `REFUSED` the AT refused it and
+        the document is still a draft, so fix the cause (`at_code`, `at_message`) and call
+        `issue` again; with `at_outcome` `UNKNOWN`, or none, the AT may have registered it, so
+        do not issue again and contact FIZ support with the error's `request_id`. A series busy
+        with another issue answers 429 (`RESOURCE_LOCKED`): nothing was issued, call `issue`
+        again. Either retry needs a new Idempotency-Key, which every call gets unless you pass
+        your own `idempotency_key`."""
+        return self._client.call("WorkingDocumentsController_issue", path={"id": id}, **options)
+
+    def cancel(self, id: str, **options: Unpack[RequestOptions]) -> WorkingDocumentResponseDto:
+        """Cancels an issued document and reports it to the AT. **Fiscal and irreversible.**"""
+        return self._client.call("WorkingDocumentsController_cancel", path={"id": id}, **options)
+
+    def pdf(
+        self,
+        id: str,
+        query: WorkingDocumentsControllerGetPdfQuery | None = None,
+        **options: Unpack[RequestOptions],
+    ) -> DownloadWorkingDocumentPdfResponseDto:
+        """Link to the document's PDF (A4). Use `download_pdf` for the bytes."""
+        return self._client.call(
+            "WorkingDocumentsController_getPdf", path={"id": id}, query=query, **options
+        )
+
+    def download_pdf(
+        self,
+        id: str,
+        query: WorkingDocumentsControllerGetPdfQuery | None = None,
         **options: Unpack[RequestOptions],
     ) -> bytes:
         file = self.pdf(id, query, **options)

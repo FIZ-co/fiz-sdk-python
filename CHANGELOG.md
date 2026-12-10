@@ -3,6 +3,20 @@
 Versions follow [semver](https://semver.org). Changes to the API itself are
 in the [API changelog](https://api.fiz.co/docs/changelog).
 
+## 0.3.0 — 2026-12-10
+
+- `fiz.working_documents`: table checks (CM, consulta de mesa) with `create`,
+  `list`, `list_all`, `retrieve`, `issue`, `cancel`, `pdf` and `download_pdf`.
+  `issue` and `cancel` are reported to the AT.
+- `FizApiError` carries `at_outcome` (`REFUSED` or `UNKNOWN`), `at_code` and
+  `at_message` when a request to the AT failed. `REFUSED`: nothing was
+  registered, and the request may be repeated once the cause is fixed.
+  `UNKNOWN`: it may have been registered, so do not send it again blindly.
+- Types follow the current API: document lines take `vatRate`,
+  `vatExemptionReason` and `vatTerritory`; a credit note line names its
+  invoice line by `lineId` or `itemId`; lines returned on notes carry
+  `noteParentItemId`.
+
 ## 0.2.0 — 2026-12-03
 
 - `invoices.send_email(id, body=None)` emails an issued or paid document to

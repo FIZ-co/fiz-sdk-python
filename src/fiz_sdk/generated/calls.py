@@ -29,6 +29,7 @@ from .schemas import (
     CreateScheduledInvoiceDto,
     CreateTemplateDto,
     CreateTransportDocumentDto,
+    CreateWorkingDocumentDto,
     CustomersControllerFindAllQuery,
     DeleteInvoiceResponseDto,
     DeleteProposalResponseDto,
@@ -36,6 +37,7 @@ from .schemas import (
     DownloadInvoicePdfResponseDto,
     DownloadProposalPdfResponseDto,
     DownloadTransportDocumentPdfResponseDto,
+    DownloadWorkingDocumentPdfResponseDto,
     ExpenseResponseDto,
     ExpensesControllerFindAllQuery,
     ExpensesControllerStatsQuery,
@@ -81,6 +83,9 @@ from .schemas import (
     UpdateTransportDocumentDto,
     ValidateClientVatDto,
     ValidateClientVatResponseDto,
+    WorkingDocumentResponseDto,
+    WorkingDocumentsControllerFindAllQuery,
+    WorkingDocumentsControllerGetPdfQuery,
 )
 
 
@@ -639,6 +644,61 @@ class TypedCalls:
         body: ValidateClientVatDto,
         **options: Unpack[RequestOptions],
     ) -> ValidateClientVatResponseDto: ...
+
+    @overload
+    def call(
+        self,
+        operation_id: Literal["WorkingDocumentsController_cancel"],
+        *,
+        path: Mapping[str, str],
+        **options: Unpack[RequestOptions],
+    ) -> WorkingDocumentResponseDto: ...
+
+    @overload
+    def call(
+        self,
+        operation_id: Literal["WorkingDocumentsController_create"],
+        *,
+        body: CreateWorkingDocumentDto,
+        **options: Unpack[RequestOptions],
+    ) -> WorkingDocumentResponseDto: ...
+
+    @overload
+    def call(
+        self,
+        operation_id: Literal["WorkingDocumentsController_findAll"],
+        *,
+        query: WorkingDocumentsControllerFindAllQuery | None = None,
+        **options: Unpack[RequestOptions],
+    ) -> list[WorkingDocumentResponseDto]: ...
+
+    @overload
+    def call(
+        self,
+        operation_id: Literal["WorkingDocumentsController_findOne"],
+        *,
+        path: Mapping[str, str],
+        **options: Unpack[RequestOptions],
+    ) -> WorkingDocumentResponseDto: ...
+
+    @overload
+    def call(
+        self,
+        operation_id: Literal["WorkingDocumentsController_getPdf"],
+        *,
+        path: Mapping[str, str],
+        query: WorkingDocumentsControllerGetPdfQuery | None = None,
+        **options: Unpack[RequestOptions],
+    ) -> DownloadWorkingDocumentPdfResponseDto: ...
+
+    @overload
+    def call(
+        self,
+        operation_id: Literal["WorkingDocumentsController_issue"],
+        *,
+        path: Mapping[str, str],
+        **options: Unpack[RequestOptions],
+    ) -> WorkingDocumentResponseDto: ...
 
     def call(
         self,

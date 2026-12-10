@@ -80,6 +80,12 @@ OperationId = Literal[
     "TransportDocumentsController_update",
     "VatController_calculate",
     "VatController_validateClient",
+    "WorkingDocumentsController_cancel",
+    "WorkingDocumentsController_create",
+    "WorkingDocumentsController_findAll",
+    "WorkingDocumentsController_findOne",
+    "WorkingDocumentsController_getPdf",
+    "WorkingDocumentsController_issue",
 ]
 
 OPERATIONS: Final[Mapping[str, Operation]] = {
@@ -148,4 +154,10 @@ OPERATIONS: Final[Mapping[str, Operation]] = {
     "TransportDocumentsController_update": Operation("PATCH", "/transport-documents/{id}", True),
     "VatController_calculate": Operation("POST", "/vat/calculate", False),
     "VatController_validateClient": Operation("POST", "/vat/validate-client", False),
+    "WorkingDocumentsController_cancel": Operation("POST", "/working-documents/{id}/cancel", True),
+    "WorkingDocumentsController_create": Operation("POST", "/working-documents", True),
+    "WorkingDocumentsController_findAll": Operation("GET", "/working-documents", False),
+    "WorkingDocumentsController_findOne": Operation("GET", "/working-documents/{id}", False),
+    "WorkingDocumentsController_getPdf": Operation("GET", "/working-documents/{id}/pdf", False),
+    "WorkingDocumentsController_issue": Operation("POST", "/working-documents/{id}/issue", True),
 }
