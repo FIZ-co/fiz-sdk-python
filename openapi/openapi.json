@@ -87,7 +87,7 @@
             }
           },
           "403": {
-            "description": "The account plan does not include recurring invoices",
+            "description": "The account plan does not include recurring invoices\n\nThe API key does not allow this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -261,6 +261,25 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -312,6 +331,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -453,6 +491,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Recurring invoice not found",
             "content": {
@@ -568,6 +625,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -722,6 +798,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1091,6 +1186,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "429": {
             "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
             "headers": {
@@ -1200,6 +1314,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1410,6 +1543,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Invoice not found",
             "content": {
@@ -1580,6 +1732,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Invoice not found",
             "content": {
@@ -1705,6 +1876,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1912,6 +2102,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "409": {
             "description": "A request with this idempotency key is still being processed, or the outcome of the first attempt is unknown",
             "content": {
@@ -2068,6 +2277,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2275,6 +2503,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "409": {
             "description": "A request with this idempotency key is still being processed, or the outcome of the first attempt is unknown",
             "content": {
@@ -2447,7 +2694,7 @@
             }
           },
           "403": {
-            "description": "The recipient marked an earlier email as spam (EMAIL_RECIPIENT_SUPPRESSED), or a sandbox key",
+            "description": "The recipient marked an earlier email as spam (EMAIL_RECIPIENT_SUPPRESSED), or a sandbox key\n\nThe API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2638,6 +2885,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Invoice not found",
             "content": {
@@ -2805,6 +3071,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Invoice not found",
             "content": {
@@ -2933,6 +3218,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3168,6 +3472,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "429": {
             "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
             "headers": {
@@ -3287,6 +3610,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3455,6 +3797,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Transport document not found",
             "content": {
@@ -3580,6 +3941,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3789,6 +4169,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Transport document not found",
             "content": {
@@ -3971,6 +4370,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Transport document not found",
             "content": {
@@ -4135,6 +4553,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Transport document not found",
             "content": {
@@ -4263,6 +4700,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4472,6 +4928,25 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -4523,6 +4998,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4636,6 +5130,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4806,6 +5319,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Pro forma not found",
             "content": {
@@ -4951,6 +5483,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Pro forma not found",
             "content": {
@@ -5049,6 +5600,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5300,6 +5870,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "429": {
             "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
             "headers": {
@@ -5426,7 +6015,7 @@
             }
           },
           "403": {
-            "description": "Test (sandbox) key, or a manual series without the plan that includes it",
+            "description": "Test (sandbox) key, or a manual series without the plan that includes it\n\nThe API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5646,7 +6235,7 @@
             }
           },
           "403": {
-            "description": "Test (sandbox) key",
+            "description": "Test (sandbox) key\n\nThe API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5836,6 +6425,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Working document not found",
             "content": {
@@ -5945,6 +6553,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6090,6 +6717,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6473,6 +7119,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "429": {
             "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
             "headers": {
@@ -6571,6 +7236,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6724,6 +7408,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6902,6 +7605,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Customer not found",
             "content": {
@@ -7000,6 +7722,194 @@
         ]
       }
     },
+    "/customers/{id}/advances": {
+      "get": {
+        "description": "The customer's issued advance invoices with something left to deduct, and what is left of each, per VAT rate. A final invoice of the same customer deducts them with kind ADVANCE_DEDUCTION lines (POST /invoices). Lists the documents with the customer's tax number and, by the customer record, those without one; never the final consumer's. A registered OAuth application sees only the advances it created (all of them, with invoicing.read_all) and deducts only those it created.",
+        "operationId": "CustomersController_findAdvances",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Unique customer identifier",
+            "schema": {
+              "example": "6863b1513117c5892ff55296",
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Where to continue: the previous page's nextOffset (0 or omitted on the first page). Not a number of documents to skip.",
+            "schema": {
+              "default": 0,
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of documents per page (1 to 100).",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "includeAll",
+            "required": false,
+            "in": "query",
+            "description": "Also include the customer's issued INVOICE and INVOICE_RECEIPT documents that are not advances yet (isAdvance false) and that a final invoice can deduct, which marks them as advances (needs a paid plan). Either way, only documents with something left to deduct are listed.",
+            "schema": {
+              "default": false,
+              "example": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The customer's advances",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerAdvancesPageDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Customer not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before repeating the request",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              },
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the customer's advances",
+        "tags": [
+          "Customers"
+        ]
+      }
+    },
     "/customers/{id}/restore": {
       "post": {
         "description": "Restores an archived customer, which shows up in the default listing again. An archived customer still holds its taxpayer number, so creating another one with the same number is refused: find it with GET /customers?isArchived=true&taxpayerNumber=… and restore it. Restoring a customer that is not archived has no effect.",
@@ -7067,6 +7977,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7250,6 +8179,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7629,6 +8577,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "429": {
             "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
             "headers": {
@@ -7727,6 +8694,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7897,6 +8883,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "409": {
             "description": "A request with this idempotency key is still being processed, or the outcome of the first attempt is unknown",
             "content": {
@@ -8041,6 +9046,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8227,6 +9251,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "429": {
             "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
             "headers": {
@@ -8333,6 +9376,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8476,6 +9538,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "429": {
             "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
             "headers": {
@@ -8547,6 +9628,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8679,6 +9779,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "429": {
             "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
             "headers": {
@@ -8757,6 +9876,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8888,6 +10026,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "429": {
             "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
             "headers": {
@@ -8985,7 +10142,7 @@
             }
           },
           "403": {
-            "description": "The template belongs to the account or to another application",
+            "description": "The template belongs to the account or to another application\n\nThe API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9156,7 +10313,7 @@
             }
           },
           "403": {
-            "description": "The template belongs to the account or to another application",
+            "description": "The template belongs to the account or to another application\n\nThe API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9336,7 +10493,7 @@
             }
           },
           "403": {
-            "description": "The template belongs to the account or to another application",
+            "description": "The template belongs to the account or to another application\n\nThe API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9499,6 +10656,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "429": {
             "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
             "headers": {
@@ -9588,7 +10764,7 @@
             }
           },
           "403": {
-            "description": "No access to the bookkeeping feature",
+            "description": "No access to the bookkeeping feature\n\nThe API key does not allow this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9797,7 +10973,7 @@
             }
           },
           "403": {
-            "description": "No access to the bookkeeping feature",
+            "description": "No access to the bookkeeping feature\n\nThe API key does not allow this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9914,6 +11090,25 @@
           },
           "401": {
             "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10142,6 +11337,25 @@
               }
             }
           },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
           "429": {
             "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
             "headers": {
@@ -10275,6 +11489,25 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -10361,6 +11594,25 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -10385,6 +11637,25 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CompanyResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
                 }
               }
             },
@@ -10441,7 +11712,7 @@
     },
     "/exports/saft-pt": {
       "get": {
-        "description": "Generates SAF-T PT for the entire connected company, including sales documents and customer data. Supply month=YYYY-MM for a full calendar month, or startDate and endDate for an inclusive period; do not combine the two formats. Requires saft_pt.export or an API key, and export permission. invoicing.read and invoicing.read_all do not grant this access. Download the XML from the returned URL before it expires.",
+        "description": "Generates SAF-T PT for the entire connected company, including sales documents and customer data. Supply month=YYYY-MM for a full calendar month, or startDate and endDate for an inclusive period; do not combine the two formats. Requires export permission and either the saft_pt.export scope or an API key that allows SAF-T PT export. invoicing.read and invoicing.read_all do not grant this access. Download the XML from the returned URL before it expires.",
         "operationId": "ExportsController_exportSaftPt",
         "parameters": [
           {
@@ -10539,7 +11810,7 @@
             }
           },
           "403": {
-            "description": "No permission to export SAF-T PT for the entire company",
+            "description": "No permission to export SAF-T PT for the entire company\n\nThe API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10639,6 +11910,30 @@
       }
     },
     "schemas": {
+      "InvoiceSummaryInputDto": {
+        "type": "object",
+        "properties": {
+          "globalDiscountType": {
+            "type": "string",
+            "description": "Global discount type",
+            "enum": [
+              "AMOUNT",
+              "PERCENT"
+            ],
+            "example": "PERCENT"
+          },
+          "globalDiscountPercent": {
+            "type": "number",
+            "description": "Global discount percentage (e.g. 10 for 10%)",
+            "example": 10
+          },
+          "globalDiscountAmount": {
+            "type": "number",
+            "description": "Absolute global discount amount",
+            "example": 100
+          }
+        }
+      },
       "InvoiceItemDto": {
         "type": "object",
         "properties": {
@@ -10731,30 +12026,6 @@
           "id",
           "quantity"
         ]
-      },
-      "InvoiceSummaryInputDto": {
-        "type": "object",
-        "properties": {
-          "globalDiscountType": {
-            "type": "string",
-            "description": "Global discount type",
-            "enum": [
-              "AMOUNT",
-              "PERCENT"
-            ],
-            "example": "PERCENT"
-          },
-          "globalDiscountPercent": {
-            "type": "number",
-            "description": "Global discount percentage (e.g. 10 for 10%)",
-            "example": 10
-          },
-          "globalDiscountAmount": {
-            "type": "number",
-            "description": "Absolute global discount amount",
-            "example": 100
-          }
-        }
       },
       "InvoiceScheduleAutoSendEmailsDto": {
         "type": "object",
@@ -10880,6 +12151,18 @@
             "description": "Invoice notes (optional)",
             "example": "Invoice 118"
           },
+          "summary": {
+            "description": "Invoice summary with global discount (optional)",
+            "example": {
+              "globalDiscountType": "PERCENT",
+              "globalDiscountPercent": 10
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceSummaryInputDto"
+              }
+            ]
+          },
           "items": {
             "description": "List of invoice items. Each line references a catalogue item; price, discount, withholding and VAT can be set per line, for this document only. The example combines a taxed service and expenses paid on the client's behalf, exempt under M01.",
             "example": [
@@ -10901,18 +12184,6 @@
             "items": {
               "$ref": "#/components/schemas/InvoiceItemDto"
             }
-          },
-          "summary": {
-            "description": "Invoice summary with global discount (optional)",
-            "example": {
-              "globalDiscountType": "PERCENT",
-              "globalDiscountPercent": 10
-            },
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/InvoiceSummaryInputDto"
-              }
-            ]
           },
           "schedule": {
             "description": "Frequency and issuing options",
@@ -11264,6 +12535,40 @@
           "isAutoVATEnabled"
         ]
       },
+      "InvoiceAdvanceRefDto": {
+        "type": "object",
+        "properties": {
+          "invoiceId": {
+            "type": "string",
+            "description": "Advance invoice identifier",
+            "example": "6900afc7e9a04d2adc897c11"
+          },
+          "number": {
+            "type": "string",
+            "description": "Advance invoice number",
+            "example": "FR A2026/1"
+          },
+          "date": {
+            "type": "string",
+            "description": "Advance invoice date",
+            "format": "date-time",
+            "example": "2026-12-01T00:00:00.000Z"
+          },
+          "paymentDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Payment date of the advance: the FR's own date, or the date of the FT's latest receipt or recorded payment. null on an FT with no recorded payment.",
+            "example": "2026-12-01T00:00:00.000Z",
+            "nullable": true
+          }
+        },
+        "required": [
+          "invoiceId",
+          "number",
+          "date",
+          "paymentDate"
+        ]
+      },
       "InvoiceItemResponseDto": {
         "type": "object",
         "properties": {
@@ -11336,6 +12641,37 @@
             "description": "Only on credit/debit note lines: the `id` of the corrected invoice line this line changes. Absent on older notes and on notes created without naming the line.",
             "example": "6900afc7e9a04d2adc897c70",
             "nullable": true
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ADVANCE_DEDUCTION",
+              null
+            ],
+            "description": "ADVANCE_DEDUCTION: an advance deduction line. Its amounts are negative, it belongs to the item line parentItemId of the same document and has no catalogue item (ref). Absent on ordinary lines.",
+            "example": null,
+            "nullable": true
+          },
+          "parentItemId": {
+            "type": "string",
+            "description": "With kind ADVANCE_DEDUCTION: the `id` of the item line the deduction belongs to.",
+            "example": null,
+            "nullable": true
+          },
+          "advanceRef": {
+            "description": "With kind ADVANCE_DEDUCTION: the advance invoice deducted.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceAdvanceRefDto"
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
           }
         },
         "required": [
@@ -11749,6 +13085,129 @@
           "createdAt"
         ]
       },
+      "InvoiceLineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Catalogue item identifier. Required on an item line; not sent on a deduction line (kind ADVANCE_DEDUCTION).",
+            "example": "68483e978073231c3947077c"
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Item quantity. Required on an item line; not sent on a deduction line.",
+            "example": 1,
+            "minimum": 1
+          },
+          "unitPrice": {
+            "type": "number",
+            "description": "Unit price before VAT for this line (optional). Overrides the item's price on this document only: the catalogue item keeps its price. Send unitPrice OR unitPriceWithVat, not both.",
+            "example": 2.82,
+            "minimum": 0
+          },
+          "unitPriceWithVat": {
+            "type": "number",
+            "description": "Unit price including VAT for this line (optional), instead of unitPrice. Converted to the price before VAT at the line's VAT rate (the item's, or the one vatRate/vatTerritory state), without rounding, so the VAT-inclusive total matches to the cent. Like unitPrice, it applies to this document only. Cannot be combined with an amount discount (discountType=AMOUNT), which is before VAT: use a percentage discount.",
+            "example": 3.47,
+            "minimum": 0
+          },
+          "discountType": {
+            "type": "string",
+            "description": "Discount type for this line (optional). Overrides the discount set on the catalogue item. Applied before the invoice's global discount.",
+            "enum": [
+              "AMOUNT",
+              "PERCENT"
+            ],
+            "example": "PERCENT"
+          },
+          "discountPercent": {
+            "type": "number",
+            "description": "Discount percentage for this line (e.g. 10 for 10%). Requires discountType=PERCENT.",
+            "example": 10,
+            "minimum": 0,
+            "maximum": 100
+          },
+          "discountAmount": {
+            "type": "number",
+            "description": "Absolute per-unit discount amount for this line, before VAT. Requires discountType=AMOUNT.",
+            "example": 25,
+            "minimum": 0
+          },
+          "withholdingTaxEnabled": {
+            "type": "boolean",
+            "description": "Apply withholding tax on this line (optional). If omitted, the line follows the item (withholdingTaxAvailable). With true, withholding applies to this document only, at withholdingTaxPercent or, without it, the item's percentage; the type is IRS for a sole trader and IRC for a company. With false, the line has no withholding. The catalogue item is not changed.",
+            "example": true
+          },
+          "withholdingTaxPercent": {
+            "type": "number",
+            "description": "Withholding tax percentage for this line (optional, e.g. 25). Turns withholding on for the line; cannot be sent with withholdingTaxEnabled=false. Applies to this document only.",
+            "example": 25,
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 100
+          },
+          "vatRate": {
+            "type": "string",
+            "description": "This line's VAT category (optional): replaces the item's on this document only; the catalogue item is not changed. If omitted, the line follows the item. The rate (taxRate) is derived from the category and the territory. With EXEMPT, send vatExemptionReason. Not available on OSS items (ossCountry). On a line with automatic VAT, the category given makes this line manual.",
+            "enum": [
+              "EXEMPT",
+              "INTERMEDIATE",
+              "NORMAL",
+              "REDUCED"
+            ],
+            "example": "EXEMPT"
+          },
+          "vatExemptionReason": {
+            "type": "string",
+            "description": "This line's VAT exemption reason (code M01 to M99), only with vatRate=EXEMPT. Required when the line becomes exempt and the item has no reason of its own. Example: M01 for expenses paid in the name and on behalf of the client (art. 16(6)(c) CIVA). Takes the codes FIZ offers for the document's customer and the item's type; any other code (e.g. M16 to a Portuguese customer, reverse charge to a customer without a NIF) is refused with 400 before the document is saved.",
+            "example": "M01"
+          },
+          "vatTerritory": {
+            "type": "string",
+            "description": "This line's VAT territory (optional): CONTINENTAL, MADEIRA or AZORES. Bills the line at that territory's rate, on this document only. If omitted, the line follows the item's territory.",
+            "enum": [
+              "CONTINENTAL",
+              "MADEIRA",
+              "AZORES"
+            ],
+            "example": "MADEIRA"
+          },
+          "lineId": {
+            "type": "string",
+            "description": "An identifier of your choice for this line (optional, unique in the request), for a deduction line to name in parentLineId. Not stored: the line gets its own `id` in the response.",
+            "example": "servico",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "description": "ADVANCE_DEDUCTION: the line deducts an advance invoice (Despacho n.º 8632/2014, point 2.2.6) instead of selling an item. It takes only advanceInvoiceId, parentLineId and amount; quantity 1, no catalogue item, discount or withholding of its own, and the VAT rate, exemption, territory and type of the item line it belongs to, which the advance must also have. The description is generated (\"Dedução do adiantamento FR … de …\"). INVOICE, INVOICE_RECEIPT and SIMPLIFIED_INVOICE only, without a global discount, and the document total cannot be negative (0 is accepted); never on a recurring invoice template (400). Omitted on an item line.",
+            "enum": [
+              "ADVANCE_DEDUCTION"
+            ],
+            "example": "ADVANCE_DEDUCTION"
+          },
+          "advanceInvoiceId": {
+            "type": "string",
+            "description": "With kind ADVANCE_DEDUCTION, required: the advance invoice to deduct, an issued INVOICE or INVOICE_RECEIPT of the same customer (same tax number, or the same customer record when the documents have none). A customer's advances and what is left of each: GET /customers/{id}/advances. Deducting an invoice not yet marked as an advance (isAdvance) marks it, which needs a paid plan (402 SUBSCRIPTION_FEATURE_NOT_AVAILABLE); deducting an existing advance works on every plan.",
+            "example": "6900afc7e9a04d2adc897c11"
+          },
+          "parentLineId": {
+            "type": "string",
+            "description": "With kind ADVANCE_DEDUCTION, required: the lineId of the item line of this same request it deducts from. Several deductions can sit under one line (two advances, say), up to that line’s net amount.",
+            "example": "servico",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "amount": {
+            "type": "number",
+            "description": "With kind ADVANCE_DEDUCTION, required: the amount to deduct, without VAT (positive; the line carries it negative). The VAT is at the item line's rate. It cannot exceed the item line's net amount (400 ADVANCE_DEDUCTION_EXCEEDS_ITEM) or what is left of the advance at that rate (400 ADVANCE_DEDUCTION_EXCEEDS_REMAINING).",
+            "example": 60,
+            "exclusiveMinimum": true,
+            "minimum": 0
+          }
+        }
+      },
       "InvoicePaymentInputDto": {
         "type": "object",
         "properties": {
@@ -11829,7 +13288,7 @@
             "example": "Invoice 118"
           },
           "items": {
-            "description": "List of invoice items. Each line references a catalogue item; price, discount, withholding and VAT can be set per line, for this document only. The example combines a taxed service and expenses paid on the client's behalf, exempt under M01.",
+            "description": "Invoice lines. An item line references a catalogue item; price, discount, withholding and VAT can be set per line, for this document only. On an INVOICE, INVOICE_RECEIPT or SIMPLIFIED_INVOICE, a line with kind ADVANCE_DEDUCTION deducts an advance invoice under the item line whose lineId it gives in parentLineId (see \"Advance invoices\" in the API overview). The example combines a taxed service and expenses paid on behalf of the customer, exempt under M01.",
             "example": [
               {
                 "id": "68483e978073231c3947077c",
@@ -11847,8 +13306,13 @@
             ],
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/InvoiceItemDto"
+              "$ref": "#/components/schemas/InvoiceLineDto"
             }
+          },
+          "isAdvance": {
+            "type": "boolean",
+            "description": "Advance invoice (optional): the document records a payment received before the goods are delivered or the service is performed, to be deducted later in a final invoice of the same customer with a kind ADVANCE_DEDUCTION line. INVOICE and INVOICE_RECEIPT only (another type: 400 ADVANCE_NOT_ALLOWED_FOR_DOCUMENT); not on an intra-EU supply of goods (M16, 400 ADVANCE_NOT_ALLOWED_FOR_INTRA_EU_GOODS). Needs a paid plan (402 SUBSCRIPTION_FEATURE_NOT_AVAILABLE). For the AT it is an invoice like any other: nothing advance-specific is reported. Refused (400) on a recurring invoice template.",
+            "example": true
           },
           "summary": {
             "description": "Invoice summary with global discount (optional)",
@@ -12018,6 +13482,12 @@
             "format": "date-time",
             "nullable": true
           },
+          "isAdvance": {
+            "type": "boolean",
+            "description": "Advance invoice (an FT or FR recording a payment received in advance), to be deducted later in a final invoice.",
+            "example": null,
+            "nullable": true
+          },
           "items": {
             "description": "Invoice items",
             "nullable": true,
@@ -12042,6 +13512,7 @@
           "dueDate",
           "date",
           "taxPointDate",
+          "isAdvance",
           "items"
         ]
       },
@@ -12323,7 +13794,7 @@
             "example": "Invoice 118"
           },
           "items": {
-            "description": "List of invoice items",
+            "description": "Invoice lines. They replace all the lines of the draft, advance deductions included: to keep a deduction, send it again with its item line.",
             "example": [
               {
                 "id": "68483e978073231c3947077c",
@@ -12332,8 +13803,13 @@
             ],
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/InvoiceItemDto"
+              "$ref": "#/components/schemas/InvoiceLineDto"
             }
+          },
+          "isAdvance": {
+            "type": "boolean",
+            "description": "Advance invoice (optional): the document records a payment received before the goods are delivered or the service is performed, to be deducted later in a final invoice of the same customer with a kind ADVANCE_DEDUCTION line. INVOICE and INVOICE_RECEIPT only (another type: 400 ADVANCE_NOT_ALLOWED_FOR_DOCUMENT); not on an intra-EU supply of goods (M16, 400 ADVANCE_NOT_ALLOWED_FOR_INTRA_EU_GOODS). Needs a paid plan (402 SUBSCRIPTION_FEATURE_NOT_AVAILABLE). For the AT it is an invoice like any other: nothing advance-specific is reported. Refused (400) on a recurring invoice template.",
+            "example": true
           },
           "summary": {
             "description": "Invoice summary with global discount (optional)",
@@ -14180,6 +15656,143 @@
           "mobile",
           "city",
           "isArchived"
+        ]
+      },
+      "AdvanceRateBalanceDto": {
+        "type": "object",
+        "properties": {
+          "vatRate": {
+            "type": "string",
+            "description": "VAT category",
+            "enum": [
+              "EXEMPT",
+              "INTERMEDIATE",
+              "NORMAL",
+              "REDUCED",
+              null
+            ],
+            "example": "NORMAL",
+            "nullable": true
+          },
+          "taxRate": {
+            "type": "number",
+            "description": "VAT rate (%)",
+            "example": 23
+          },
+          "exemptionCode": {
+            "type": "string",
+            "description": "VAT exemption reason (M code), on an exempt rate",
+            "example": null,
+            "nullable": true
+          },
+          "base": {
+            "type": "number",
+            "description": "Taxable base of the advance at this rate",
+            "example": 60
+          },
+          "remaining": {
+            "type": "number",
+            "description": "What is left to deduct at this rate (without VAT). A deduction goes under an item line with this rate and exemption.",
+            "example": 60
+          }
+        },
+        "required": [
+          "vatRate",
+          "taxRate",
+          "exemptionCode",
+          "base",
+          "remaining"
+        ]
+      },
+      "CustomerAdvanceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Invoice identifier: the advanceInvoiceId of a deduction line",
+            "example": "6900afc7e9a04d2adc897c11"
+          },
+          "number": {
+            "type": "string",
+            "description": "Document number",
+            "example": "FR FIZ2026/12",
+            "nullable": true
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Issue date",
+            "example": "2026-12-01T12:00:00.000Z",
+            "nullable": true
+          },
+          "documentType": {
+            "type": "string",
+            "description": "Document type: INVOICE or INVOICE_RECEIPT",
+            "example": "INVOICE_RECEIPT",
+            "nullable": true
+          },
+          "isAdvance": {
+            "type": "boolean",
+            "description": "Marked as an advance invoice. false only with includeAll: an invoice the deduction will mark as an advance.",
+            "example": true
+          },
+          "paymentDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Payment date of the advance: the FR's own date, or the date of the FT's latest receipt or recorded payment. null on an FT with no recorded payment.",
+            "example": "2026-12-01T00:00:00.000Z",
+            "nullable": true
+          },
+          "total": {
+            "type": "number",
+            "description": "Taxable base of the document (without VAT). An advance's deducted and refunded detail: advanceBalance in GET /invoices/{id}.",
+            "example": 60
+          },
+          "remaining": {
+            "type": "number",
+            "description": "What a final invoice can deduct now (without VAT)",
+            "example": 60
+          },
+          "byRate": {
+            "description": "What is left to deduct, per VAT rate and exemption",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdvanceRateBalanceDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "date",
+          "documentType",
+          "isAdvance",
+          "paymentDate",
+          "total",
+          "remaining",
+          "byRate"
+        ]
+      },
+      "CustomerAdvancesPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Invoices with something left to deduct, newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerAdvanceDto"
+            }
+          },
+          "nextOffset": {
+            "type": "number",
+            "description": "Send it as offset to get the next page; null when there are no more. A page may hold fewer than limit documents and still have a next one.",
+            "example": null,
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextOffset"
         ]
       },
       "UpdateCustomerDto": {
@@ -16469,7 +18082,7 @@
             ]
           },
           "grantedScopes": {
-            "description": "OAuth scopes this token carries (wire form, e.g. invoicing.issue). An API key carries every scope.",
+            "description": "OAuth scopes this token carries (wire form, e.g. invoicing.issue). Restricted API keys report only fully granted scopes.",
             "example": [
               "company.read",
               "invoicing.issue"
@@ -16684,6 +18297,11 @@
             "description": "Recurring invoice that issued this document. Null on a manually created document.",
             "example": "6900afc7e9a04d2adc897c68"
           },
+          "isAdvance": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Advance invoice (an FT or FR recording a payment received in advance), to be deducted later in a final invoice."
+          },
           "summary": {
             "type": "object",
             "properties": {
@@ -16833,6 +18451,7 @@
           "parentInvoiceDate",
           "parentInvoiceType",
           "scheduleTemplateId",
+          "isAdvance",
           "summary",
           "customer",
           "onlinePayment"
@@ -18587,7 +20206,7 @@
   },
   "info": {
     "title": "FIZ Public API",
-    "description": "FIZ's public REST API for issuing and managing invoices, customers, and items.\n\n## Authentication\nAPI-key access requires an API key in the `x-api-key` header.\nEach key belongs to one account/NIF and issues only for that account. Create your key at\n[app.fiz.co/settings/integrations](https://app.fiz.co/settings/integrations).\n\nBuilding an integration for customers? Follow the [partner app guide](/docs/apps) for a working example, OAuth, signup, permissions and retries.\nRegistered apps can also use `Authorization: Bearer <access_token>` with resource `https://api.fiz.co`. Create an app at [Settings → Integrations](https://app.fiz.co/settings/integrations) and request explicit company consent. Never send a bearer and an API key together. A token for `/mcp` is not valid for REST.\n\nOAuth supports invoices, transport documents, working documents, customers and items (`invoicing.read`, `invoicing.write`, `invoicing.issue`), plus `GET /company` and `GET /series` (`company.read`). `GET /exports/saft-pt` requires the independent, explicitly requested `saft_pt.export` scope. Other routes require an API key. Registered apps read their own records; `invoicing.read_all` additionally permits company-wide reads, without permission to modify other records. Customer cards are separate for each app, even for the same tax number.\n\nBefore issuing, check `GET /company` for readiness reasons and send the draft’s `updatedAt` as `expectedUpdatedAt` in the issue body. A changed draft is rejected. Readiness is a preliminary check, not a guarantee for a particular document. OAuth grants share a 300-request/minute budget across API replicas; a 429 carries `Retry-After`.\n\n## Sandbox\nRehearse the whole flow (series, issuing, receipts, credit notes, PDFs) with no fiscal effect. On the API page in\n[Settings → Integrations](https://app.fiz.co/settings/integrations) the owner of the company creates a **sandbox**,\na test copy of the company on the AT test environment, and its test keys, which start with `fiz_test_`.\n\n- Same base URL and requests: the key alone decides where a request goes. `GET /company` answers `\"environment\": \"sandbox\"`.\n- Documents are reported to the AT **test** environment only and never appear in e-Fatura. PDFs carry\n  \"DOCUMENTO DE TESTE — SEM VALIDADE FISCAL\" and certification number 9999; series names get a random suffix.\n- Only the company profile and its AT connection are copied: create customers and items yourself. The company must be connected to the AT.\n- Not available with a test key: bank endpoints, OAuth apps, email, payment links, issuing transport and\n  working documents. Recurring schedules are stored but never run.\n- The [MCP server](https://api.fiz.co/docs/mcp) accepts a test key in the `x-api-key` header: its invoicing tools then act on the sandbox.\n- A reset (at most 3 per 24 hours; deleting and creating again counts) wipes the sandbox and changes every id and key.\n\n## Issuing flow\nInvoices are first created as a **draft** (`POST /invoices`) and are only reported to the\nPortuguese tax authority (AT) at the moment of **issuance** (`POST /invoices/{id}/issue`). You\ncan validate all the data — and even generate the PDF — before issuing. Drafts never reach the AT;\nto rehearse issuing itself, use the sandbox (above).\n\n## Series and PDF templates\n- **Series** — list the account’s series at `GET /series` and pass the relevant `id` in the\n  `seriesId` field when creating an invoice to issue it in a specific series. If omitted, the\n  default series is used.\n- **PDF templates** — list templates at `GET /templates` and pass the relevant `id` in\n  `GET /invoices/{id}/pdf?templateId=...` to generate the PDF with that template. To install a\n  template in another company or the sandbox, export it with `GET /templates/{id}` and import it\n  with `POST /templates`. A template a partner application installs is its own: only it sees the\n  template, and it prints only the documents that application issued. How to build, check and\n  install templates: the [PDF template guide](/docs/templates); how they are made: the\n  [template reference](/docs/templates/reference).\n\n## Recurring invoices\nA schedule is an invoice template that FIZ issues — and reports to AT — on its own, at the\nfrequency you set (`POST /invoices/scheduled`: `MONTHLY` on day 1, `WEEKLY` on Monday, …).\nManage it from your system: `PATCH /invoices/scheduled/{id}` changes the frequency, dates or\nauto-send, or pauses and resumes it (`status`); `DELETE` ends it. Every document a schedule\nissues carries its id as `scheduleTemplateId`, so `GET /invoices?scheduleTemplateId=...`\nlists exactly what went out — that is how to reconcile. Requires a plan with recurring invoices.\n\n## Idempotency\nEvery write endpoint accepts an optional `Idempotency-Key` (a UUID, say), recommended for safe retries. Retrying a\nrequest with the same key returns the original response instead of executing it again — so a\ntimeout or a dropped connection never costs you a duplicate invoice. Send a new key for a new\nrequest. Keys are scoped to your API key (or to the app, authorizing user and company for registered REST clients) and are remembered for 30 days.\n\n- A replayed response carries `Idempotent-Replayed: true` and repeats the original status code.\n- Reusing a key with a different request body is rejected with `422`.\n- `409` means the first attempt is still running (retry with the same key, honouring `Retry-After`)\n  or that its outcome is unknown — check whether it took effect, then retry with a **new** key.\n\nA request we rejected before sending it on (a `400` from validation) leaves the key free to reuse.\nAny other failure — including one the invoicing backend reports — may already have taken effect, so\nthe key is spent: check the result, then use a new key. Correcting a rejected payload is a new\nrequest, so give it a new key.\n\nWrites without the header execute without replay protection. If a response is lost, check the result before repeating an unkeyed request.\n\n## Errors\nEvery error answers with a `4xx` or `5xx` status and one JSON shape: `statusCode`, `message` and,\nwhen the invoicing system refused the request, a `code`. Branch on the status and on `code`; the\n`message` is for people and its wording may change. When request validation fails, `message` is a\nlist with one line per field.\n\nEvery response carries an `X-Request-Id` header. Quote it when you contact support about a request.\n\n## Specification\nOpenAPI is available at [`/-json`](/-json) and [`/-yaml`](/-yaml), ideal for generating a REST\nclient.\nOfficial libraries: TypeScript (`npm install @fiz-co/sdk`), Python (`pip install fiz-sdk`)\nand PHP (`composer require fiz-co/sdk`); see [Libraries](/docs/libraries).\nFor AI coding agents: [`/llms.txt`](/llms.txt) indexes Markdown editions of these docs.\n\nWhat changed and when: the [API changelog](/docs/changelog), dated, newest first, with an\n[Atom feed](/docs/changelog.xml) to follow it.\n\n## For Claude and ChatGPT (MCP connector)\nFIZ is also an **MCP server**: connect it once and your assistant reads your documents, drafts\ninvoices and — only after you confirm each one — issues them.\n\nServer URL: `https://api.fiz.co/mcp`\n\n- **Claude** (web, desktop, mobile) — Settings → Connectors → *Add custom connector*, paste the URL,\n  then sign in to FIZ and choose the company and permissions.\n- **ChatGPT** — Settings → Apps & Connectors → *Create*, paste the URL, sign in to FIZ.\n- **Claude Code** — `claude mcp add --transport http fiz https://api.fiz.co/mcp`, then `/mcp` → Authenticate.\n\nNo API key is involved: access is an OAuth connection you can revoke at any time in\n[app.fiz.co/settings/integrations](https://app.fiz.co/settings/integrations). Details, permissions\nand the list of tools: [api.fiz.co/docs/mcp](/docs/mcp).\n\nPrefer a coding agent with shell access? The open-source *skill*\n[FIZ-co/fiz-invoicing-skill](https://github.com/FIZ-co/fiz-invoicing-skill) (MIT) drives this REST API instead.",
+    "description": "FIZ's public REST API for issuing and managing invoices, customers, and items.\n\n## Authentication\nAPI-key access requires an API key in the `x-api-key` header.\nEach key belongs to one account/NIF and issues only for that account. Create your key at\n[app.fiz.co/settings/integrations](https://app.fiz.co/settings/integrations).\n\nBuilding an integration for customers? Follow the [partner app guide](/docs/apps) for a working example, OAuth, signup, permissions and retries.\nRegistered apps can also use `Authorization: Bearer <access_token>` with resource `https://api.fiz.co`. Create an app at [Settings → Integrations](https://app.fiz.co/settings/integrations) and request explicit company consent. Never send a bearer and an API key together. A token for `/mcp` is not valid for REST.\n\nOAuth supports invoices, transport documents, working documents, customers and items (`invoicing.read`, `invoicing.write`, `invoicing.issue`), plus `GET /company` and `GET /series` (`company.read`). `GET /exports/saft-pt` requires the independent, explicitly requested `saft_pt.export` scope. Other routes require an API key. Registered apps read their own records; `invoicing.read_all` additionally permits company-wide reads, without permission to modify other records. Customer cards are separate for each app, even for the same tax number.\n\nBefore issuing, check `GET /company` for readiness reasons and send the draft’s `updatedAt` as `expectedUpdatedAt` in the issue body. A changed draft is rejected. Readiness is a preliminary check, not a guarantee for a particular document. OAuth grants share a 300-request/minute budget across API replicas; a 429 carries `Retry-After`.\n\n## Sandbox\nRehearse the whole flow (series, issuing, receipts, credit notes, PDFs) with no fiscal effect. On the API page in\n[Settings → Integrations](https://app.fiz.co/settings/integrations) the owner of the company creates a **sandbox**,\na test copy of the company on the AT test environment, and its test keys, which start with `fiz_test_`.\n\n- Same base URL and requests: the key alone decides where a request goes. `GET /company` answers `\"environment\": \"sandbox\"`.\n- Documents are reported to the AT **test** environment only and never appear in e-Fatura. PDFs carry\n  \"DOCUMENTO DE TESTE — SEM VALIDADE FISCAL\" and certification number 9999; series names get a random suffix.\n- Only the company profile and its AT connection are copied: create customers and items yourself. The company must be connected to the AT.\n- Not available with a test key: bank endpoints, OAuth apps, email, payment links, issuing transport and\n  working documents. Recurring schedules are stored but never run.\n- The [MCP server](https://api.fiz.co/docs/mcp) accepts a test key in the `x-api-key` header: its invoicing tools then act on the sandbox.\n- A reset (at most 3 per 24 hours; deleting and creating again counts) wipes the sandbox and changes every id and key.\n\n## Issuing flow\nInvoices are first created as a **draft** (`POST /invoices`) and are only reported to the\nPortuguese tax authority (AT) at the moment of **issuance** (`POST /invoices/{id}/issue`). You\ncan validate all the data — and even generate the PDF — before issuing. Drafts never reach the AT;\nto rehearse issuing itself, use the sandbox (above).\n\n## Series and PDF templates\n- **Series** — list the account’s series at `GET /series` and pass the relevant `id` in the\n  `seriesId` field when creating an invoice to issue it in a specific series. If omitted, the\n  default series is used.\n- **PDF templates** — list templates at `GET /templates` and pass the relevant `id` in\n  `GET /invoices/{id}/pdf?templateId=...` to generate the PDF with that template. To install a\n  template in another company or the sandbox, export it with `GET /templates/{id}` and import it\n  with `POST /templates`. A template a partner application installs is its own: only it sees the\n  template, and it prints only the documents that application issued. How to build, check and\n  install templates: the [PDF template guide](/docs/templates); how they are made: the\n  [template reference](/docs/templates/reference).\n\n## Recurring invoices\nA schedule is an invoice template that FIZ issues — and reports to AT — on its own, at the\nfrequency you set (`POST /invoices/scheduled`: `MONTHLY` on day 1, `WEEKLY` on Monday, …).\nManage it from your system: `PATCH /invoices/scheduled/{id}` changes the frequency, dates or\nauto-send, or pauses and resumes it (`status`); `DELETE` ends it. Every document a schedule\nissues carries its id as `scheduleTemplateId`, so `GET /invoices?scheduleTemplateId=...`\nlists exactly what went out — that is how to reconcile. Requires a plan with recurring invoices.\n\n## Advance invoices\nAn advance invoice records money received before the goods or service are delivered; the final invoice\ndeducts it, instead of a credit note. Both are ordinary documents for the AT.\n\n- **The advance** — create an `INVOICE` or `INVOICE_RECEIPT` with `\"isAdvance\": true` (`POST /invoices`) and\n  issue it. Marking a new advance needs a paid plan (`402` otherwise).\n- **What is left** — `GET /customers/{id}/advances` lists the customer’s advances with something left to\n  deduct, per VAT rate; `GET /invoices/{id}` shows an advance’s `advanceBalance`.\n- **The final invoice** — give an item line a `lineId` of your choice and add a deduction line under it:\n  `{\"id\": \"<item id>\", \"quantity\": 5, \"lineId\": \"service\"}`, then\n  `{\"kind\": \"ADVANCE_DEDUCTION\", \"advanceInvoiceId\": \"<advance id>\", \"parentLineId\": \"service\", \"amount\": 60}`.\n  `amount` is without VAT; the line takes the VAT rate of its item line, which the advance must have too.\n  A final invoice the deductions bring to 0 is issued as paid.\n\n## Idempotency\nEvery write endpoint accepts an optional `Idempotency-Key` (a UUID, say), recommended for safe retries. Retrying a\nrequest with the same key returns the original response instead of executing it again — so a\ntimeout or a dropped connection never costs you a duplicate invoice. Send a new key for a new\nrequest. Keys are scoped to your API key (or to the app, authorizing user and company for registered REST clients) and are remembered for 30 days.\n\n- A replayed response carries `Idempotent-Replayed: true` and repeats the original status code.\n- Reusing a key with a different request body is rejected with `422`.\n- `409` means the first attempt is still running (retry with the same key, honouring `Retry-After`)\n  or that its outcome is unknown — check whether it took effect, then retry with a **new** key.\n\nA request we rejected before sending it on (a `400` from validation) leaves the key free to reuse.\nAny other failure — including one the invoicing backend reports — may already have taken effect, so\nthe key is spent: check the result, then use a new key. Correcting a rejected payload is a new\nrequest, so give it a new key.\n\nWrites without the header execute without replay protection. If a response is lost, check the result before repeating an unkeyed request.\n\n## Errors\nEvery error answers with a `4xx` or `5xx` status and one JSON shape: `statusCode`, `message` and,\nwhen the invoicing system refused the request, a `code`. Branch on the status and on `code`; the\n`message` is for people and its wording may change. When request validation fails, `message` is a\nlist with one line per field.\n\nEvery response carries an `X-Request-Id` header. Quote it when you contact support about a request.\n\n## Specification\nOpenAPI is available at [`/-json`](/-json) and [`/-yaml`](/-yaml), ideal for generating a REST\nclient.\nOfficial libraries: TypeScript (`npm install @fiz-co/sdk`), Python (`pip install fiz-sdk`)\nand PHP (`composer require fiz-co/sdk`); see [Libraries](/docs/libraries).\nFor AI coding agents: [`/llms.txt`](/llms.txt) indexes Markdown editions of these docs.\n\nWhat changed and when: the [API changelog](/docs/changelog), dated, newest first, with an\n[Atom feed](/docs/changelog.xml) to follow it.\n\n## For Claude and ChatGPT (MCP connector)\nFIZ is also an **MCP server**: connect it once and your assistant reads your documents, drafts\ninvoices and — only after you confirm each one — issues them.\n\nServer URL: `https://api.fiz.co/mcp`\n\n- **Claude** (web, desktop, mobile) — Settings → Connectors → *Add custom connector*, paste the URL,\n  then sign in to FIZ and choose the company and permissions.\n- **ChatGPT** — Settings → Apps & Connectors → *Create*, paste the URL, sign in to FIZ.\n- **Claude Code** — `claude mcp add --transport http fiz https://api.fiz.co/mcp`, then `/mcp` → Authenticate.\n\nNo API key is involved: access is an OAuth connection you can revoke at any time in\n[app.fiz.co/settings/integrations](https://app.fiz.co/settings/integrations). Details, permissions\nand the list of tools: [api.fiz.co/docs/mcp](/docs/mcp).\n\nPrefer a coding agent with shell access? The open-source *skill*\n[FIZ-co/fiz-invoicing-skill](https://github.com/FIZ-co/fiz-invoicing-skill) (MIT) drives this REST API instead.",
     "version": "1.1",
     "contact": {
       "name": "Get an API key",
