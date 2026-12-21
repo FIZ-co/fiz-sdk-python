@@ -833,7 +833,9 @@ class InvoiceLineDto(TypedDict):
     ADVANCE_DEDUCTION).
     """
     quantity: NotRequired[ReadOnly[float]]
-    """Item quantity. Required on an item line; not sent on a deduction line."""
+    """Item quantity, from 0.001 (decimals allowed, e.g. 0.75 for an item sold by the kilogram).
+    Required on an item line; not sent on a deduction line.
+    """
     unitPrice: NotRequired[ReadOnly[float]]
     """Unit price before VAT for this line (optional). Overrides the item's price on this
     document only: the catalogue item keeps its price. Send unitPrice OR unitPriceWithVat, not
@@ -1232,7 +1234,9 @@ class InvoiceItemDto(TypedDict):
     id: ReadOnly[str]
     """Item identifier"""
     quantity: ReadOnly[float]
-    """Item quantity"""
+    """Item quantity, from 0.001. Decimals are allowed, e.g. 0.75 for an item sold by the
+    kilogram (KILOGRAM).
+    """
     unitPrice: NotRequired[ReadOnly[float]]
     """Unit price before VAT for this line (optional). Overrides the item's price on this
     document only: the catalogue item keeps its price. Send unitPrice OR unitPriceWithVat, not
