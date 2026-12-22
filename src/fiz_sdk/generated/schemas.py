@@ -761,9 +761,15 @@ class CreateCustomerDto(TypedDict):
     email: NotRequired[ReadOnly[str]]
     """Customer email"""
     taxpayerNumber: NotRequired[ReadOnly[str]]
-    """Tax number (NIF)"""
+    """Tax number. With `country` PT it is validated as a Portuguese NIF/NIPC: 9 digits with a
+    check digit. For a foreign customer, send their `country`: the number is stored without
+    the Portuguese check. Customer without a tax number: when creating, omit the field
+    (999999990, the final consumer, is refused).
+    """
     country: NotRequired[ReadOnly[str]]
-    """Country code (ISO 3166-1 alpha-2)"""
+    """Country code (ISO 3166-1 alpha-2). Decides how `taxpayerNumber` is validated: with PT (the
+    default) it is checked as a Portuguese NIF/NIPC.
+    """
     phone: NotRequired[ReadOnly[str]]
     """Phone"""
     mobile: NotRequired[ReadOnly[str]]
@@ -3328,9 +3334,11 @@ class UpdateCustomerDto(TypedDict):
     email: NotRequired[ReadOnly[str]]
     """Customer email"""
     taxpayerNumber: NotRequired[ReadOnly[str]]
-    """Tax number (NIF)"""
-    country: NotRequired[ReadOnly[str]]
-    """Country code (ISO 3166-1 alpha-2)"""
+    """Tax number. With `country` PT it is validated as a Portuguese NIF/NIPC: 9 digits with a
+    check digit. For a foreign customer, send their `country`: the number is stored without
+    the Portuguese check. Customer without a tax number: when creating, omit the field
+    (999999990, the final consumer, is refused).
+    """
     phone: NotRequired[ReadOnly[str]]
     """Phone"""
     mobile: NotRequired[ReadOnly[str]]
@@ -3353,6 +3361,12 @@ class UpdateCustomerDto(TypedDict):
     """Description"""
     photo: NotRequired[ReadOnly[str]]
     """Photo URL"""
+    country: NotRequired[ReadOnly[str]]
+    """Country code (ISO 3166-1 alpha-2). Decides how the `taxpayerNumber` sent in the same
+    request is validated: with PT it is checked as a Portuguese NIF/NIPC. The stored number is
+    not re-checked: when changing the country, send `taxpayerNumber` too, so it is validated
+    against the new country. Omitted, the stored country is kept.
+    """
 
 
 class UpdateInvoiceDto(TypedDict):

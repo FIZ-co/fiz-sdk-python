@@ -6697,7 +6697,7 @@
             }
           },
           "400": {
-            "description": "Invalid data",
+            "description": "Invalid data. `code` gives the cause: `VALIDATION_INVALID_NIF` (`taxpayerNumber` is not a valid Portuguese NIF/NIPC; for a foreign customer, send their `country`), `VALIDATION_CANNOT_SET_UNKNOWN_NIF` (999999990, the final consumer: omit `taxpayerNumber`), `VALIDATION_DUPLICATE_TAXPAYER_NUMBER` (a customer with this number and country already exists: find it with GET /customers?taxpayerNumber=…&country=…; if it is not listed, repeat with isArchived=true).",
             "content": {
               "application/json": {
                 "schema": {
@@ -7388,7 +7388,7 @@
             }
           },
           "400": {
-            "description": "Invalid data",
+            "description": "Invalid data. `code` gives the cause: `VALIDATION_INVALID_NIF` (`taxpayerNumber` is not a valid Portuguese NIF/NIPC; for a foreign customer, send their `country`), `VALIDATION_CANNOT_SET_UNKNOWN_NIF` (999999990, the final consumer: omit `taxpayerNumber`), `VALIDATION_DUPLICATE_TAXPAYER_NUMBER` (a customer with this number and country already exists: find it with GET /customers?taxpayerNumber=…&country=…; if it is not listed, repeat with isArchived=true).",
             "content": {
               "application/json": {
                 "schema": {
@@ -15464,12 +15464,12 @@
           },
           "taxpayerNumber": {
             "type": "string",
-            "description": "Tax number (NIF)",
+            "description": "Tax number. With `country` PT it is validated as a Portuguese NIF/NIPC: 9 digits with a check digit. For a foreign customer, send their `country`: the number is stored without the Portuguese check. Customer without a tax number: when creating, omit the field (999999990, the final consumer, is refused).",
             "example": "303741791"
           },
           "country": {
             "type": "string",
-            "description": "Country code (ISO 3166-1 alpha-2)",
+            "description": "Country code (ISO 3166-1 alpha-2). Decides how `taxpayerNumber` is validated: with PT (the default) it is checked as a Portuguese NIF/NIPC.",
             "example": "PT",
             "default": "PT"
           },
@@ -15820,14 +15820,8 @@
           },
           "taxpayerNumber": {
             "type": "string",
-            "description": "Tax number (NIF)",
+            "description": "Tax number. With `country` PT it is validated as a Portuguese NIF/NIPC: 9 digits with a check digit. For a foreign customer, send their `country`: the number is stored without the Portuguese check. Customer without a tax number: when creating, omit the field (999999990, the final consumer, is refused).",
             "example": "303741791"
-          },
-          "country": {
-            "type": "string",
-            "description": "Country code (ISO 3166-1 alpha-2)",
-            "example": "PT",
-            "default": "PT"
           },
           "phone": {
             "type": "string",
@@ -15883,6 +15877,11 @@
             "type": "string",
             "description": "Photo URL",
             "example": "https://example.com/photo.jpg"
+          },
+          "country": {
+            "type": "string",
+            "description": "Country code (ISO 3166-1 alpha-2). Decides how the `taxpayerNumber` sent in the same request is validated: with PT it is checked as a Portuguese NIF/NIPC. The stored number is not re-checked: when changing the country, send `taxpayerNumber` too, so it is validated against the new country. Omitted, the stored country is kept.",
+            "example": "PT"
           }
         }
       },
