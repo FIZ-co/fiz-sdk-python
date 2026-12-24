@@ -22,6 +22,7 @@ __all__ = [
     "CompanyVatSettingsDto",
     "CreateCreditNoteDto",
     "CreateCreditNoteResponseDto",
+    "CreateCreditNoteResponseDtoDocumentCurrency",
     "CreateCustomerDto",
     "CreateCustomerResponseDto",
     "CreateInvoiceDto",
@@ -73,6 +74,7 @@ __all__ = [
     "InvoiceListItemResponseDto",
     "InvoiceListItemResponseDtoCustomer",
     "InvoiceListItemResponseDtoCustomerData",
+    "InvoiceListItemResponseDtoDocumentCurrency",
     "InvoiceListItemResponseDtoOnlinePayment",
     "InvoiceListItemResponseDtoOnlinePaymentMultibanco",
     "InvoiceListItemResponseDtoSummary",
@@ -82,6 +84,7 @@ __all__ = [
     "InvoiceResponseDtoAdvanceBalanceByRateItem",
     "InvoiceResponseDtoCustomer",
     "InvoiceResponseDtoCustomerData",
+    "InvoiceResponseDtoDocumentCurrency",
     "InvoiceResponseDtoIssuer",
     "InvoiceResponseDtoIssuerData",
     "InvoiceResponseDtoItemsItem",
@@ -125,6 +128,7 @@ __all__ = [
     "ReadinessReasonDto",
     "RelatedDocumentDto",
     "ScheduledInvoiceResponseDto",
+    "ScheduledInvoiceResponseDtoDocumentCurrency",
     "ScheduledInvoicesControllerFindAllQuery",
     "SendInvoiceEmailDto",
     "SendInvoiceEmailResponseDto",
@@ -555,6 +559,23 @@ class CreateCreditNoteDto(TypedDict):
     """
 
 
+class CreateCreditNoteResponseDtoDocumentCurrency(TypedDict):
+    """The currency the document was issued in for the customer, when it is not the euro (USD,
+    GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments
+    are always in euros; this block carries the document’s currency, the total in it and the
+    exchange rate. Absent on a document in euros.
+    """
+
+    currency: str
+    """ISO 4217 code of the document’s currency."""
+    total: float | None
+    """The document total in that currency: what the customer pays; on a receipt, the amount of
+    the payment it records.
+    """
+    exchangeRate: float | None
+    """Units of the currency per 1 EUR. Fixed at issue; on a draft, the current rate."""
+
+
 class CustomerDataDto(TypedDict):
     taxpayerNumber: str | None
     """Tax number (NIF)"""
@@ -749,6 +770,12 @@ class CreateCreditNoteResponseDto(TypedDict):
     """Credit note items"""
     summary: InvoiceSummaryDto | None
     """Document summary"""
+    documentCurrency: NotRequired[CreateCreditNoteResponseDtoDocumentCurrency]
+    """The currency the document was issued in for the customer, when it is not the euro (USD,
+    GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments
+    are always in euros; this block carries the document’s currency, the total in it and the
+    exchange rate. Absent on a document in euros.
+    """
 
 
 class CreateCustomerDto(TypedDict):
@@ -819,6 +846,10 @@ class CreateCustomerResponseDto(TypedDict):
     """Postal code"""
     country: str | None
     """Country code"""
+    currency: str | None
+    """The currency the FIZ app issues invoices to this customer in by default (EUR, USD, GBP,
+    …), or empty when none is set. Documents created through the API are always in euros.
+    """
     phone: str | None
     """Phone"""
     fax: str | None
@@ -1186,6 +1217,19 @@ class CreateItemResponseDto(TypedDict):
     unitPriceWithVat: float | None
     """Unit price including VAT, computed from the price before VAT and the item's rate, rounded
     to the cent
+    """
+    currency: str | None
+    """The currency the item is priced in: EUR, or another currency (USD, GBP, …) set in the FIZ
+    app. unitPrice and unitPriceWithVat are always in euros; the price in that currency is in
+    currencyUnitPrice.
+    """
+    currencyUnitPrice: float | None
+    """Unit price before VAT in the item's currency (currency). Empty on an item in euros. Can
+    only be changed in the FIZ app.
+    """
+    unitPriceRateDate: str | None
+    """The day (YYYY-MM-DD) of the ECB rate unitPrice was converted from currencyUnitPrice at.
+    Empty on an item in euros.
     """
     unitType: (
         Literal[
@@ -2177,6 +2221,23 @@ class InvoiceListItemResponseDtoCustomer(TypedDict):
     data: InvoiceListItemResponseDtoCustomerData | None
 
 
+class InvoiceListItemResponseDtoDocumentCurrency(TypedDict):
+    """The currency the document was issued in for the customer, when it is not the euro (USD,
+    GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments
+    are always in euros; this block carries the document’s currency, the total in it and the
+    exchange rate. Absent on a document in euros.
+    """
+
+    currency: str
+    """ISO 4217 code of the document’s currency."""
+    total: float | None
+    """The document total in that currency: what the customer pays; on a receipt, the amount of
+    the payment it records.
+    """
+    exchangeRate: float | None
+    """Units of the currency per 1 EUR. Fixed at issue; on a draft, the current rate."""
+
+
 class InvoiceListItemResponseDtoOnlinePaymentMultibanco(TypedDict):
     """The Multibanco reference, the same one printed on the PDF. Null when there is none, it
     expired, or it no longer matches what is owed (for example after a partial payment).
@@ -2232,6 +2293,9 @@ class InvoiceListItemResponseDto(TypedDict):
     """
     dueDate: str | None
     currency: str | None
+    """The currency of the document’s amounts: always EUR, the fiscal currency. A document issued
+    to the customer in another currency names it in documentCurrency.
+    """
     parentInvoiceId: str | None
     """The invoice that spawned this document. Populated on receipts, credit notes and debit
     notes; null on an invoice.
@@ -2257,6 +2321,12 @@ class InvoiceListItemResponseDto(TypedDict):
     be offered. Each part can be null on its own: a company may have only the Multibanco key
     or only the gateway key. The reference and the link are created right after issuing and
     may take a few seconds to appear.
+    """
+    documentCurrency: NotRequired[InvoiceListItemResponseDtoDocumentCurrency]
+    """The currency the document was issued in for the customer, when it is not the euro (USD,
+    GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments
+    are always in euros; this block carries the document’s currency, the total in it and the
+    exchange rate. Absent on a document in euros.
     """
 
 
@@ -2296,6 +2366,23 @@ class InvoiceResponseDtoCustomerData(TypedDict):
 class InvoiceResponseDtoCustomer(TypedDict):
     ref: str | None
     data: InvoiceResponseDtoCustomerData | None
+
+
+class InvoiceResponseDtoDocumentCurrency(TypedDict):
+    """The currency the document was issued in for the customer, when it is not the euro (USD,
+    GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments
+    are always in euros; this block carries the document’s currency, the total in it and the
+    exchange rate. Absent on a document in euros.
+    """
+
+    currency: str
+    """ISO 4217 code of the document’s currency."""
+    total: float | None
+    """The document total in that currency: what the customer pays; on a receipt, the amount of
+    the payment it records.
+    """
+    exchangeRate: float | None
+    """Units of the currency per 1 EUR. Fixed at issue; on a draft, the current rate."""
 
 
 class InvoiceResponseDtoIssuerData(TypedDict):
@@ -2468,6 +2555,9 @@ class InvoiceResponseDto(TypedDict):
     """
     dueDate: str | None
     currency: str | None
+    """The currency of the document’s amounts: always EUR, the fiscal currency. A document issued
+    to the customer in another currency names it in documentCurrency.
+    """
     description: str | None
     notes: str | None
     cae: str | None
@@ -2507,6 +2597,12 @@ class InvoiceResponseDto(TypedDict):
     """
     qrCode: InvoiceResponseDtoQrCode | None
     issuer: InvoiceResponseDtoIssuer | None
+    documentCurrency: NotRequired[InvoiceResponseDtoDocumentCurrency]
+    """The currency the document was issued in for the customer, when it is not the euro (USD,
+    GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments
+    are always in euros; this block carries the document’s currency, the total in it and the
+    exchange rate. Absent on a document in euros.
+    """
 
 
 class InvoiceScheduleAutoSendEmailsResponseDto(TypedDict):
@@ -2600,7 +2696,9 @@ class InvoicesControllerFindAllQuery(TypedDict):
     toDate: NotRequired[ReadOnly[str | None]]
     """Filter up to this date (ISO 8601 with timezone)"""
     currency: NotRequired[ReadOnly[str | None]]
-    """Filter by currency"""
+    """Filter by the currency the document was issued in: EUR, or the one in
+    documentCurrency.currency (USD, GBP, …)
+    """
     description: NotRequired[ReadOnly[str | None]]
     """Filter by description"""
     notes: NotRequired[ReadOnly[str | None]]
@@ -2689,7 +2787,7 @@ class ItemsControllerFindAllQuery(TypedDict):
     sort: NotRequired[ReadOnly[str | None]]
     """Sort field and order (e.g. name:asc, unitPrice:desc)"""
     search: NotRequired[ReadOnly[str | None]]
-    """Global search term"""
+    """Global search term (name, code, barcode)"""
     name: NotRequired[ReadOnly[str | None]]
     """Filter by name"""
     type: NotRequired[ReadOnly[Literal["PRODUCT", "SERVICE"] | None]]
@@ -2749,8 +2847,9 @@ class PayInvoiceDto(TypedDict):
     date: ReadOnly[str]
     """Payment date"""
     amount: NotRequired[ReadOnly[float]]
-    """Amount paid (optional). When omitted, the full outstanding balance is settled. Minimum
-    0.01, at most two decimal places.
+    """Amount paid in euros (optional), also on a document issued in another currency
+    (documentCurrency). When omitted, the full outstanding balance is settled. Minimum 0.01,
+    at most two decimal places.
     """
 
 
@@ -2927,6 +3026,23 @@ class ProposalsControllerGetPdfQuery(TypedDict):
     """ID of the template to use"""
 
 
+class ScheduledInvoiceResponseDtoDocumentCurrency(TypedDict):
+    """The currency the document was issued in for the customer, when it is not the euro (USD,
+    GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments
+    are always in euros; this block carries the document’s currency, the total in it and the
+    exchange rate. Absent on a document in euros.
+    """
+
+    currency: str
+    """ISO 4217 code of the document’s currency."""
+    total: float | None
+    """The document total in that currency: what the customer pays; on a receipt, the amount of
+    the payment it records.
+    """
+    exchangeRate: float | None
+    """Units of the currency per 1 EUR. Fixed at issue; on a draft, the current rate."""
+
+
 class ScheduledInvoiceResponseDto(TypedDict):
     id: str
     """Schedule ID. Also the scheduleTemplateId of the documents issued from it."""
@@ -2956,6 +3072,12 @@ class ScheduledInvoiceResponseDto(TypedDict):
     """Creation date"""
     updatedAt: str | None
     """Last change date"""
+    documentCurrency: NotRequired[ScheduledInvoiceResponseDtoDocumentCurrency]
+    """The currency the document was issued in for the customer, when it is not the euro (USD,
+    GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments
+    are always in euros; this block carries the document’s currency, the total in it and the
+    exchange rate. Absent on a document in euros.
+    """
 
 
 class ScheduledInvoicesControllerFindAllQuery(TypedDict):

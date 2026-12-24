@@ -1057,7 +1057,7 @@
             "name": "currency",
             "required": false,
             "in": "query",
-            "description": "Filter by currency",
+            "description": "Filter by the currency the document was issued in: EUR, or the one in documentCurrency.currency (USD, GBP, …)",
             "schema": {
               "example": "EUR",
               "type": "string"
@@ -8466,7 +8466,7 @@
             "name": "search",
             "required": false,
             "in": "query",
-            "description": "Global search term",
+            "description": "Global search term (name, code, barcode)",
             "schema": {
               "example": "TV",
               "type": "string"
@@ -13092,6 +13092,34 @@
             "description": "Last change date",
             "example": "2026-09-05T11:57:59.008Z",
             "nullable": true
+          },
+          "documentCurrency": {
+            "type": "object",
+            "description": "The currency the document was issued in for the customer, when it is not the euro (USD, GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments are always in euros; this block carries the document’s currency, the total in it and the exchange rate. Absent on a document in euros.",
+            "required": [
+              "currency",
+              "total",
+              "exchangeRate"
+            ],
+            "properties": {
+              "currency": {
+                "type": "string",
+                "description": "ISO 4217 code of the document’s currency.",
+                "example": "USD"
+              },
+              "total": {
+                "type": "number",
+                "nullable": true,
+                "description": "The document total in that currency: what the customer pays; on a receipt, the amount of the payment it records.",
+                "example": 108.12
+              },
+              "exchangeRate": {
+                "type": "number",
+                "nullable": true,
+                "description": "Units of the currency per 1 EUR. Fixed at issue; on a draft, the current rate.",
+                "example": 1.0812
+              }
+            }
           }
         },
         "required": [
@@ -13876,6 +13904,34 @@
                 ]
               }
             ]
+          },
+          "documentCurrency": {
+            "type": "object",
+            "description": "The currency the document was issued in for the customer, when it is not the euro (USD, GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments are always in euros; this block carries the document’s currency, the total in it and the exchange rate. Absent on a document in euros.",
+            "required": [
+              "currency",
+              "total",
+              "exchangeRate"
+            ],
+            "properties": {
+              "currency": {
+                "type": "string",
+                "description": "ISO 4217 code of the document’s currency.",
+                "example": "USD"
+              },
+              "total": {
+                "type": "number",
+                "nullable": true,
+                "description": "The document total in that currency: what the customer pays; on a receipt, the amount of the payment it records.",
+                "example": 108.12
+              },
+              "exchangeRate": {
+                "type": "number",
+                "nullable": true,
+                "description": "Units of the currency per 1 EUR. Fixed at issue; on a draft, the current rate.",
+                "example": 1.0812
+              }
+            }
           }
         },
         "required": [
@@ -14209,7 +14265,7 @@
           },
           "amount": {
             "type": "number",
-            "description": "Amount paid (optional). When omitted, the full outstanding balance is settled. Minimum 0.01, at most two decimal places.",
+            "description": "Amount paid in euros (optional), also on a document issued in another currency (documentCurrency). When omitted, the full outstanding balance is settled. Minimum 0.01, at most two decimal places.",
             "minimum": 0.01,
             "multipleOf": 0.01,
             "example": 123.45
@@ -15740,6 +15796,12 @@
             "example": "PT",
             "nullable": true
           },
+          "currency": {
+            "type": "string",
+            "description": "The currency the FIZ app issues invoices to this customer in by default (EUR, USD, GBP, …), or empty when none is set. Documents created through the API are always in euros.",
+            "example": "USD",
+            "nullable": true
+          },
           "phone": {
             "type": "string",
             "description": "Phone",
@@ -15784,6 +15846,7 @@
           "address",
           "postalCode",
           "country",
+          "currency",
           "phone",
           "fax",
           "mobile",
@@ -16225,6 +16288,24 @@
             "example": 1845,
             "nullable": true
           },
+          "currency": {
+            "type": "string",
+            "description": "The currency the item is priced in: EUR, or another currency (USD, GBP, …) set in the FIZ app. unitPrice and unitPriceWithVat are always in euros; the price in that currency is in currencyUnitPrice.",
+            "example": "EUR",
+            "nullable": true
+          },
+          "currencyUnitPrice": {
+            "type": "number",
+            "description": "Unit price before VAT in the item's currency (currency). Empty on an item in euros. Can only be changed in the FIZ app.",
+            "example": 1650,
+            "nullable": true
+          },
+          "unitPriceRateDate": {
+            "type": "string",
+            "description": "The day (YYYY-MM-DD) of the ECB rate unitPrice was converted from currencyUnitPrice at. Empty on an item in euros.",
+            "example": "2026-12-11",
+            "nullable": true
+          },
           "unitType": {
             "type": "string",
             "description": "Unit type",
@@ -16365,6 +16446,9 @@
           "termsOfPayment",
           "unitPrice",
           "unitPriceWithVat",
+          "currency",
+          "currencyUnitPrice",
+          "unitPriceRateDate",
           "unitType",
           "unitDiscountType",
           "unitDiscountPercent",
@@ -18395,6 +18479,7 @@
           },
           "currency": {
             "type": "string",
+            "description": "The currency of the document’s amounts: always EUR, the fiscal currency. A document issued to the customer in another currency names it in documentCurrency.",
             "example": "EUR",
             "nullable": true
           },
@@ -18567,6 +18652,34 @@
               "methods",
               "multibanco"
             ]
+          },
+          "documentCurrency": {
+            "type": "object",
+            "description": "The currency the document was issued in for the customer, when it is not the euro (USD, GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments are always in euros; this block carries the document’s currency, the total in it and the exchange rate. Absent on a document in euros.",
+            "required": [
+              "currency",
+              "total",
+              "exchangeRate"
+            ],
+            "properties": {
+              "currency": {
+                "type": "string",
+                "description": "ISO 4217 code of the document’s currency.",
+                "example": "USD"
+              },
+              "total": {
+                "type": "number",
+                "nullable": true,
+                "description": "The document total in that currency: what the customer pays; on a receipt, the amount of the payment it records.",
+                "example": 108.12
+              },
+              "exchangeRate": {
+                "type": "number",
+                "nullable": true,
+                "description": "Units of the currency per 1 EUR. Fixed at issue; on a draft, the current rate.",
+                "example": 1.0812
+              }
+            }
           }
         },
         "required": [
@@ -18645,6 +18758,7 @@
           },
           "currency": {
             "type": "string",
+            "description": "The currency of the document’s amounts: always EUR, the fiscal currency. A document issued to the customer in another currency names it in documentCurrency.",
             "example": "EUR",
             "nullable": true
           },
@@ -19322,6 +19436,34 @@
               "ref",
               "data"
             ]
+          },
+          "documentCurrency": {
+            "type": "object",
+            "description": "The currency the document was issued in for the customer, when it is not the euro (USD, GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments are always in euros; this block carries the document’s currency, the total in it and the exchange rate. Absent on a document in euros.",
+            "required": [
+              "currency",
+              "total",
+              "exchangeRate"
+            ],
+            "properties": {
+              "currency": {
+                "type": "string",
+                "description": "ISO 4217 code of the document’s currency.",
+                "example": "USD"
+              },
+              "total": {
+                "type": "number",
+                "nullable": true,
+                "description": "The document total in that currency: what the customer pays; on a receipt, the amount of the payment it records.",
+                "example": 108.12
+              },
+              "exchangeRate": {
+                "type": "number",
+                "nullable": true,
+                "description": "Units of the currency per 1 EUR. Fixed at issue; on a draft, the current rate.",
+                "example": 1.0812
+              }
+            }
           }
         },
         "required": [
