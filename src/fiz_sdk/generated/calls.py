@@ -30,6 +30,8 @@ from .schemas import (
     CreateTemplateDto,
     CreateTransportDocumentDto,
     CreateWorkingDocumentDto,
+    CustomerAdvancesPageDto,
+    CustomersControllerFindAdvancesQuery,
     CustomersControllerFindAllQuery,
     DeleteInvoiceResponseDto,
     DeleteProposalResponseDto,
@@ -132,6 +134,16 @@ class TypedCalls:
         path: Mapping[str, str],
         **options: Unpack[RequestOptions],
     ) -> CreateCustomerResponseDto: ...
+
+    @overload
+    def call(
+        self,
+        operation_id: Literal["CustomersController_findAdvances"],
+        *,
+        path: Mapping[str, str],
+        query: CustomersControllerFindAdvancesQuery | None = None,
+        **options: Unpack[RequestOptions],
+    ) -> CustomerAdvancesPageDto: ...
 
     @overload
     def call(
