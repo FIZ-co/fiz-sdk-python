@@ -96,6 +96,8 @@ __all__ = [
     "InvoiceResponseDtoPayment",
     "InvoiceResponseDtoQrCode",
     "InvoiceResponseDtoSeries",
+    "InvoiceResponseDtoSettledInvoicesItem",
+    "InvoiceResponseDtoSettledInvoicesItemPayment",
     "InvoiceResponseDtoSummary",
     "InvoiceResponseDtoSyncWithAt",
     "InvoiceScheduleAutoSendEmailsDto",
@@ -113,12 +115,17 @@ __all__ = [
     "ItemMetaDto",
     "ItemsControllerFindAllQuery",
     "LegacyPaymentDto",
+    "PaidInvoiceDto",
     "PayInvoiceDto",
     "PayInvoiceItemDto",
     "PayInvoiceItemMetaDto",
     "PayInvoiceReceiptDto",
     "PayInvoiceResponseDto",
+    "PayInvoicesDto",
+    "PayInvoicesReceiptDto",
+    "PayInvoicesResponseDto",
     "PaymentDto",
+    "PaymentWithholding",
     "PersonalCategoryTotalDto",
     "PreviewTemplateDto",
     "ProposalResponseDto",
@@ -1803,6 +1810,18 @@ class ErrorResponseDto(TypedDict):
     no answer from the AT, and the AT may have accepted the request. Without atOutcome, treat
     the outcome as unknown.
     """
+    invoiceNumber: NotRequired[str]
+    """Number of the invoice that caused the refusal, when the request covers several (for
+    example POST /invoices/pay).
+    """
+    receiptNumber: NotRequired[str]
+    """Number of the already issued receipt the refusal is about (MULTI_RECEIPT_UNFINISHED,
+    MULTI_RECEIPT_PAYMENT_NOT_RECORDED).
+    """
+    invoiceIds: NotRequired[list[str]]
+    """With MULTI_RECEIPT_UNFINISHED: the invoices of that receipt. Send exactly these to POST
+    /invoices/pay to finish recording the payment, without issuing another receipt.
+    """
     timestamp: NotRequired[str]
     """When the error happened. Present when the error comes from the invoicing system."""
 
@@ -2298,7 +2317,8 @@ class InvoiceListItemResponseDto(TypedDict):
     """
     parentInvoiceId: str | None
     """The invoice that spawned this document. Populated on receipts, credit notes and debit
-    notes; null on an invoice.
+    notes; null on an invoice. On a receipt of several invoices it is the first one; GET
+    /invoices/{id} lists them all in settledInvoices.
     """
     parentInvoiceNumber: str | None
     """Number of the originating invoice"""
@@ -2519,6 +2539,32 @@ class InvoiceResponseDtoSeries(TypedDict):
     name: str | None
 
 
+class InvoiceResponseDtoSettledInvoicesItemPayment(TypedDict):
+    """This invoice’s share of the payment"""
+
+    method: str | None
+    date: str | None
+    amount: float | None
+    """Amount in euros"""
+
+
+class InvoiceResponseDtoSettledInvoicesItem(TypedDict):
+    invoiceId: str
+    number: str | None
+    """Invoice number"""
+    date: str | None
+    """Invoice issue date"""
+    documentType: str
+    totalToPay: float
+    """Outstanding before this receipt, in euros: with VAT, after credit notes and earlier
+    receipts, before withholding tax
+    """
+    payment: InvoiceResponseDtoSettledInvoicesItemPayment
+    """This invoice’s share of the payment"""
+    withholdingTaxAmount: float | None
+    """Tax the customer withheld on this invoice, in euros; 0 if none"""
+
+
 class InvoiceResponseDtoSummary(TypedDict):
     amountWithoutTax: float | None
     amountWithTax: float | None
@@ -2565,7 +2611,8 @@ class InvoiceResponseDto(TypedDict):
     issuedAt: str | None
     parentInvoiceId: str | None
     """The invoice that spawned this document. Populated on receipts, credit notes and debit
-    notes; null on an invoice.
+    notes; null on an invoice. On a receipt of several invoices it is the first one; GET
+    /invoices/{id} lists them all in settledInvoices.
     """
     parentInvoiceNumber: str | None
     """Number of the originating invoice"""
@@ -2573,6 +2620,11 @@ class InvoiceResponseDto(TypedDict):
     """Date of the originating invoice"""
     parentInvoiceType: str | None
     """Document type of the originating invoice"""
+    settledInvoices: list[InvoiceResponseDtoSettledInvoicesItem] | None
+    """Only on a receipt that settles several invoices (POST /invoices/pay): each invoice and its
+    share of the payment. null on any other document, including the receipt of a single
+    invoice, which is in parentInvoiceId.
+    """
     isAdvance: bool | None
     """Advance invoice (an FT or FR recording a payment received in advance), to be deducted
     later in a final invoice.
@@ -2705,8 +2757,8 @@ class InvoicesControllerFindAllQuery(TypedDict):
     """Filter by notes"""
     parentInvoiceId: NotRequired[ReadOnly[str | None]]
     """Filter by the documents spawned from the given invoice (receipts, credit notes and debit
-    notes). Combine with documentType to select a single kind, e.g. the receipts issued for an
-    invoice.
+    notes). A receipt of several invoices is found by any one of them. Combine with
+    documentType to select a single kind, e.g. the receipts issued for an invoice.
     """
     scheduleTemplateId: NotRequired[ReadOnly[str | None]]
     """Filter by the documents issued by a recurring invoice (the id returned by POST
@@ -2839,6 +2891,27 @@ class ItemsControllerFindAllQuery(TypedDict):
     """Filter by automatic VAT enabled"""
 
 
+class PaidInvoiceDto(TypedDict):
+    id: str
+    """Unique invoice identifier"""
+    number: str | None
+    """Invoice number"""
+    date: str | None
+    """Invoice issue date"""
+    status: str | None
+    """Invoice status"""
+    totalToPay: float
+    """Outstanding before this receipt, in euros: with VAT, after credit notes and earlier
+    receipts, before withholding tax
+    """
+    amount: float | None
+    """This invoice’s share of the payment, in euros"""
+    withholdingTaxAmount: float | None
+    """Tax the customer withheld on this invoice, in euros; 0 if none. amount +
+    withholdingTaxAmount = totalToPay.
+    """
+
+
 class PayInvoiceDto(TypedDict):
     method: ReadOnly[
         Literal["cash", "card", "bankTransfer", "mbWay", "multibanco", "spin", "other"]
@@ -2935,6 +3008,67 @@ class PayInvoiceResponseDto(TypedDict):
     """Invoice items"""
     syncWithAt: SyncWithAtDto | None
     """AT synchronization status"""
+
+
+class PaymentWithholding(TypedDict):
+    """Only for invoices with withholding tax: whether the customer withheld it on this payment
+    (WITHHELD) or paid the full amount (WAIVED). There is a choice only while the withholding
+    of the invoices adds up to less than €25 (CIRS art. 101-B(1)(d)); when omitted, WAIVED is
+    assumed. From €25 on, the tax is always taken as withheld and WAIVED is refused with
+    WHT_PAYMENT_WAIVER_NOT_ALLOWED. There is no choice either for a payment before 1 July 2025
+    or a final withholding: the tax is taken as withheld, and WAIVED is refused with
+    WHT_PAYMENT_WAIVER_NOT_APPLICABLE if none of the invoices allows it. Ignored on invoices
+    without withholding.
+    """
+
+
+class PayInvoicesDto(TypedDict):
+    method: ReadOnly[
+        Literal["cash", "card", "bankTransfer", "mbWay", "multibanco", "spin", "other"]
+    ]
+    """Payment method"""
+    date: ReadOnly[str]
+    """Payment date"""
+    invoiceIds: ReadOnly[list[str]]
+    """Invoices to settle, 2 to 50, all of the same customer. Each one is settled for its full
+    outstanding balance.
+    """
+    withholding: NotRequired[ReadOnly[PaymentWithholding]]
+    """Only for invoices with withholding tax: whether the customer withheld it on this payment
+    (WITHHELD) or paid the full amount (WAIVED). There is a choice only while the withholding
+    of the invoices adds up to less than €25 (CIRS art. 101-B(1)(d)); when omitted, WAIVED is
+    assumed. From €25 on, the tax is always taken as withheld and WAIVED is refused with
+    WHT_PAYMENT_WAIVER_NOT_ALLOWED. There is no choice either for a payment before 1 July 2025
+    or a final withholding: the tax is taken as withheld, and WAIVED is refused with
+    WHT_PAYMENT_WAIVER_NOT_APPLICABLE if none of the invoices allows it. Ignored on invoices
+    without withholding.
+    """
+
+
+class PayInvoicesReceiptDto(TypedDict):
+    id: str
+    """Unique receipt identifier — use it in GET /invoices/{id}/pdf"""
+    number: str | None
+    """Receipt number"""
+    atcud: str | None
+    """Unique document code (ATCUD)"""
+    documentType: str | None
+    """Document type"""
+    status: str
+    """Receipt status"""
+    date: str | None
+    """Receipt issue date"""
+    series: SeriesDto | None
+    """Receipt series"""
+    amount: float | None
+    """Amount received, in euros: the sum of `amount` over all the invoices"""
+
+
+class PayInvoicesResponseDto(TypedDict):
+    receipt: PayInvoicesReceiptDto
+    """The one receipt (RG) issued for all the invoices"""
+    invoices: list[PaidInvoiceDto]
+    """The settled invoices, by date and number, each with its share of the payment"""
 
 
 class PreviewTemplateDto(TypedDict):

@@ -1087,7 +1087,7 @@
             "name": "parentInvoiceId",
             "required": false,
             "in": "query",
-            "description": "Filter by the documents spawned from the given invoice (receipts, credit notes and debit notes). Combine with documentType to select a single kind, e.g. the receipts issued for an invoice.",
+            "description": "Filter by the documents spawned from the given invoice (receipts, credit notes and debit notes). A receipt of several invoices is found by any one of them. Combine with documentType to select a single kind, e.g. the receipts issued for an invoice.",
             "schema": {
               "example": "68483e978073231c3947077c",
               "type": "string"
@@ -2406,6 +2406,207 @@
           }
         ],
         "summary": "Register invoice payment",
+        "tags": [
+          "Invoices"
+        ]
+      }
+    },
+    "/invoices/pay": {
+      "post": {
+        "description": "Settles several invoices of one customer, paid for example with a single transfer, and issues one receipt (RG) for all of them. Each invoice is settled for its full outstanding balance; for a partial payment, use POST /invoices/{id}/pay.\n\nThe invoices must be of type INVOICE, issued in FIZ, in the ISSUED state with something outstanding, of the same customer (not “Consumidor final”), in euros and of the same unit. 2 to 50 invoices, with at most 600 lines together, counting those of their credit notes. An OAuth app settles only the invoices it created itself.\n\nIf an invoice cannot be included, the request is refused and no receipt is issued; the exception is MULTI_RECEIPT_PAYMENT_NOT_RECORDED (see 409). The error response carries `code` and, when one invoice is the cause, `invoiceNumber`.\n\nSend an Idempotency-Key. If you get no response, or an error, you can repeat the request with the same key: if the receipt was already issued, that is the one returned. Repeating the request for exactly the same invoices, already paid by one shared receipt, also returns that receipt, even with another key, date or method; to an OAuth app, only if it has access to the receipt.\n\nTo undo the payment, cancel the receipt with POST /invoices/{id}/cancel: all the invoices become unpaid again.",
+        "operationId": "InvoicesController_payMany",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "description": "Optional idempotency key, recommended for safely retrying writes (a UUID, say). Retrying the request with the same key returns the original response instead of executing it again. At most 128 printable ASCII characters.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayInvoicesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Payment registered and receipt issued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayInvoicesResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid data, or invoices that cannot share one receipt: `VALIDATION_MULTI_RECEIPT_COUNT` (fewer than 2 or more than 50), `VALIDATION_MULTI_RECEIPT_TOO_MANY_LINES`, `VALIDATION_MULTI_RECEIPT_CUSTOMER_MISMATCH`, `VALIDATION_MULTI_RECEIPT_CURRENCY_MISMATCH`, `VALIDATION_INVOICE_DOCUMENT_CURRENCY_UNSUPPORTED`, `VALIDATION_MULTI_RECEIPT_UNIT_MISMATCH`, `VALIDATION_MULTI_RECEIPT_UNKNOWN_CUSTOMER` (Consumidor final), `VALIDATION_MULTI_RECEIPT_INVOICE_NOT_ELIGIBLE` (the invoice `invoiceNumber` is already paid, was cancelled, is a draft, is not an INVOICE or was not issued in FIZ), `VALIDATION_INVOICE_PAYMENT_AMOUNT_INVALID` (the invoice `invoiceNumber` has nothing outstanding)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "At least one of the invoices does not exist in this company or is not accessible to the app (`ENTITY_INVOICE_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A request with this idempotency key is still being processed (retry with the same key), or the operation was refused:\n\n- `MULTI_RECEIPT_PAYMENT_NOT_RECORDED`: the receipt `receiptNumber` was issued, but the payment could not be recorded on the invoice `invoiceNumber`, which changed meanwhile (for example, it was cancelled). Do not issue another receipt. Repeat the request once with the same key; if the error persists, cancel the receipt (`POST /invoices/{id}/cancel` with the id of the receipt, which `GET /invoices?parentInvoiceId=...&documentType=RECEIPT` finds by the id of any of the invoices) and register the payment of the invoices still outstanding again, with a new key. Finding and cancelling the receipt take the permissions of those endpoints; without them, ask the company to do it.\n- `MULTI_RECEIPT_UNFINISHED`: the invoice `invoiceNumber` is already on the receipt `receiptNumber`, whose payment is not recorded on all of its invoices. Call `POST /invoices/pay` with exactly the `invoiceIds` of the response and, if they differ from those of your request, a new key: it finishes the recording and returns that receipt, without issuing another.\n- `MULTI_RECEIPT_UNFINISHED_BY_COMPANY` (OAuth apps): the same, but on a receipt the company issued in FIZ; only the company can finish it, in FIZ. Do not register a new payment.\n- `VALIDATION_INVOICE_ALREADY_CANCELED`: the receipt of this operation was cancelled meanwhile. To register a new payment, use a new key.\n- `INVOICE_HAS_PENDING_RECEIPT_DRAFT`: the invoice `invoiceNumber` has an unfinished receipt.\n- `WHT_CHANGED_AT_PAYMENT`: the withholding tax of the invoice `invoiceNumber` is different on the payment date.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The idempotency key was already used with a different request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before repeating the request",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              },
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Register one payment of several invoices with a single receipt",
         "tags": [
           "Invoices"
         ]
@@ -14600,6 +14801,213 @@
           "syncWithAt"
         ]
       },
+      "PaymentWithholding": {
+        "type": "string",
+        "enum": [
+          "WAIVED",
+          "WITHHELD"
+        ],
+        "description": "Only for invoices with withholding tax: whether the customer withheld it on this payment (WITHHELD) or paid the full amount (WAIVED). There is a choice only while the withholding of the invoices adds up to less than €25 (CIRS art. 101-B(1)(d)); when omitted, WAIVED is assumed. From €25 on, the tax is always taken as withheld and WAIVED is refused with WHT_PAYMENT_WAIVER_NOT_ALLOWED. There is no choice either for a payment before 1 July 2025 or a final withholding: the tax is taken as withheld, and WAIVED is refused with WHT_PAYMENT_WAIVER_NOT_APPLICABLE if none of the invoices allows it. Ignored on invoices without withholding."
+      },
+      "PayInvoicesDto": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "description": "Payment method",
+            "enum": [
+              "cash",
+              "card",
+              "bankTransfer",
+              "mbWay",
+              "multibanco",
+              "spin",
+              "other"
+            ],
+            "example": "bankTransfer"
+          },
+          "date": {
+            "type": "string",
+            "description": "Payment date",
+            "example": "2025-11-04T07:00:00.000Z"
+          },
+          "invoiceIds": {
+            "description": "Invoices to settle, 2 to 50, all of the same customer. Each one is settled for its full outstanding balance.",
+            "minItems": 2,
+            "maxItems": 50,
+            "example": [
+              "6900afc7e9a04d2adc897c68",
+              "6900afc7e9a04d2adc897c69"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "withholding": {
+            "description": "Only for invoices with withholding tax: whether the customer withheld it on this payment (WITHHELD) or paid the full amount (WAIVED). There is a choice only while the withholding of the invoices adds up to less than €25 (CIRS art. 101-B(1)(d)); when omitted, WAIVED is assumed. From €25 on, the tax is always taken as withheld and WAIVED is refused with WHT_PAYMENT_WAIVER_NOT_ALLOWED. There is no choice either for a payment before 1 July 2025 or a final withholding: the tax is taken as withheld, and WAIVED is refused with WHT_PAYMENT_WAIVER_NOT_APPLICABLE if none of the invoices allows it. Ignored on invoices without withholding.",
+            "example": "WITHHELD",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentWithholding"
+              }
+            ]
+          }
+        },
+        "required": [
+          "method",
+          "date",
+          "invoiceIds"
+        ]
+      },
+      "PayInvoicesReceiptDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique receipt identifier — use it in GET /invoices/{id}/pdf",
+            "example": "6900afc7e9a04d2adc897c99"
+          },
+          "number": {
+            "type": "string",
+            "description": "Receipt number",
+            "example": "RG 2025/001",
+            "nullable": true
+          },
+          "atcud": {
+            "type": "string",
+            "description": "Unique document code (ATCUD)",
+            "example": "JFDSK3D4-1",
+            "nullable": true
+          },
+          "documentType": {
+            "type": "string",
+            "description": "Document type",
+            "example": "RECEIPT",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "Receipt status",
+            "example": "ISSUED"
+          },
+          "date": {
+            "type": "string",
+            "description": "Receipt issue date",
+            "example": "2025-11-04T07:00:00.000Z",
+            "nullable": true
+          },
+          "series": {
+            "description": "Receipt series",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SeriesDto"
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "description": "Amount received, in euros: the sum of `amount` over all the invoices",
+            "example": 369,
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "atcud",
+          "documentType",
+          "status",
+          "date",
+          "series",
+          "amount"
+        ]
+      },
+      "PaidInvoiceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique invoice identifier",
+            "example": "6900afc7e9a04d2adc897c68"
+          },
+          "number": {
+            "type": "string",
+            "description": "Invoice number",
+            "example": "FT 2025/001",
+            "nullable": true
+          },
+          "date": {
+            "type": "string",
+            "description": "Invoice issue date",
+            "example": "2025-10-28T11:57:59.008Z",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "Invoice status",
+            "example": "PAID",
+            "nullable": true
+          },
+          "totalToPay": {
+            "type": "number",
+            "description": "Outstanding before this receipt, in euros: with VAT, after credit notes and earlier receipts, before withholding tax",
+            "example": 123
+          },
+          "amount": {
+            "type": "number",
+            "description": "This invoice’s share of the payment, in euros",
+            "example": 123,
+            "nullable": true
+          },
+          "withholdingTaxAmount": {
+            "type": "number",
+            "description": "Tax the customer withheld on this invoice, in euros; 0 if none. amount + withholdingTaxAmount = totalToPay.",
+            "example": 0,
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "date",
+          "status",
+          "totalToPay",
+          "amount",
+          "withholdingTaxAmount"
+        ]
+      },
+      "PayInvoicesResponseDto": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "description": "The one receipt (RG) issued for all the invoices",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PayInvoicesReceiptDto"
+              }
+            ]
+          },
+          "invoices": {
+            "description": "The settled invoices, by date and number, each with its share of the payment",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaidInvoiceDto"
+            }
+          }
+        },
+        "required": [
+          "receipt",
+          "invoices"
+        ]
+      },
       "CancelInvoiceDto": {
         "type": "object",
         "properties": {
@@ -18430,6 +18838,23 @@
             ],
             "description": "When a request to the AT fails: REFUSED if the AT itself answered with a refusal (nothing was registered; you may repeat the request once the cause is fixed); UNKNOWN if there was no answer from the AT, and the AT may have accepted the request. Without atOutcome, treat the outcome as unknown."
           },
+          "invoiceNumber": {
+            "type": "string",
+            "description": "Number of the invoice that caused the refusal, when the request covers several (for example POST /invoices/pay).",
+            "example": "FT 2025/001"
+          },
+          "receiptNumber": {
+            "type": "string",
+            "description": "Number of the already issued receipt the refusal is about (MULTI_RECEIPT_UNFINISHED, MULTI_RECEIPT_PAYMENT_NOT_RECORDED).",
+            "example": "RG 2025/001"
+          },
+          "invoiceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "With MULTI_RECEIPT_UNFINISHED: the invoices of that receipt. Send exactly these to POST /invoices/pay to finish recording the payment, without issuing another receipt."
+          },
           "timestamp": {
             "type": "string",
             "format": "date-time",
@@ -18486,7 +18911,7 @@
           "parentInvoiceId": {
             "type": "string",
             "nullable": true,
-            "description": "The invoice that spawned this document. Populated on receipts, credit notes and debit notes; null on an invoice.",
+            "description": "The invoice that spawned this document. Populated on receipts, credit notes and debit notes; null on an invoice. On a receipt of several invoices it is the first one; GET /invoices/{id} lists them all in settledInvoices.",
             "example": "68483e978073231c3947077c"
           },
           "parentInvoiceNumber": {
@@ -18789,7 +19214,7 @@
           "parentInvoiceId": {
             "type": "string",
             "nullable": true,
-            "description": "The invoice that spawned this document. Populated on receipts, credit notes and debit notes; null on an invoice.",
+            "description": "The invoice that spawned this document. Populated on receipts, credit notes and debit notes; null on an invoice. On a receipt of several invoices it is the first one; GET /invoices/{id} lists them all in settledInvoices.",
             "example": "68483e978073231c3947077c"
           },
           "parentInvoiceNumber": {
@@ -18810,6 +19235,80 @@
             "nullable": true,
             "description": "Document type of the originating invoice",
             "example": "INVOICE"
+          },
+          "settledInvoices": {
+            "type": "array",
+            "nullable": true,
+            "description": "Only on a receipt that settles several invoices (POST /invoices/pay): each invoice and its share of the payment. null on any other document, including the receipt of a single invoice, which is in parentInvoiceId.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "invoiceId": {
+                  "type": "string",
+                  "example": "68483e978073231c3947077c"
+                },
+                "number": {
+                  "type": "string",
+                  "description": "Invoice number",
+                  "example": "FT 2025/001",
+                  "nullable": true
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "Invoice issue date",
+                  "nullable": true
+                },
+                "documentType": {
+                  "type": "string",
+                  "example": "INVOICE"
+                },
+                "totalToPay": {
+                  "type": "number",
+                  "description": "Outstanding before this receipt, in euros: with VAT, after credit notes and earlier receipts, before withholding tax"
+                },
+                "payment": {
+                  "type": "object",
+                  "description": "This invoice’s share of the payment",
+                  "properties": {
+                    "method": {
+                      "type": "string",
+                      "example": "bankTransfer",
+                      "nullable": true
+                    },
+                    "date": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "amount": {
+                      "type": "number",
+                      "description": "Amount in euros",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "method",
+                    "date",
+                    "amount"
+                  ]
+                },
+                "withholdingTaxAmount": {
+                  "type": "number",
+                  "description": "Tax the customer withheld on this invoice, in euros; 0 if none",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "invoiceId",
+                "number",
+                "date",
+                "documentType",
+                "totalToPay",
+                "payment",
+                "withholdingTaxAmount"
+              ]
+            }
           },
           "isAdvance": {
             "type": "boolean",
@@ -19487,6 +19986,7 @@
           "parentInvoiceNumber",
           "parentInvoiceDate",
           "parentInvoiceType",
+          "settledInvoices",
           "isAdvance",
           "advanceBalance",
           "syncWithAt",
@@ -20480,7 +20980,7 @@
   },
   "info": {
     "title": "FIZ Public API",
-    "description": "FIZ's public REST API for issuing and managing invoices, customers, and items.\n\n## Authentication\nAPI-key access requires an API key in the `x-api-key` header.\nEach key belongs to one account/NIF and issues only for that account. Create your key at\n[app.fiz.co/settings/integrations](https://app.fiz.co/settings/integrations).\n\nBuilding an integration for customers? Follow the [partner app guide](/docs/apps) for a working example, OAuth, signup, permissions and retries.\nRegistered apps can also use `Authorization: Bearer <access_token>` with resource `https://api.fiz.co`. Create an app at [Settings → Integrations](https://app.fiz.co/settings/integrations) and request explicit company consent. Never send a bearer and an API key together. A token for `/mcp` is not valid for REST.\n\nOAuth supports invoices, transport documents, working documents, customers and items (`invoicing.read`, `invoicing.write`, `invoicing.issue`), plus `GET /company` and `GET /series` (`company.read`). `GET /exports/saft-pt` requires the independent, explicitly requested `saft_pt.export` scope. Other routes require an API key. Registered apps read their own records; `invoicing.read_all` additionally permits company-wide reads, without permission to modify other records. Customer cards are separate for each app, even for the same tax number.\n\nBefore issuing, check `GET /company` for readiness reasons and send the draft’s `updatedAt` as `expectedUpdatedAt` in the issue body. A changed draft is rejected. Readiness is a preliminary check, not a guarantee for a particular document. OAuth grants share a 300-request/minute budget across API replicas; a 429 carries `Retry-After`.\n\n## Sandbox\nRehearse the whole flow (series, issuing, receipts, credit notes, PDFs) with no fiscal effect. On the API page in\n[Settings → Integrations](https://app.fiz.co/settings/integrations) the owner of the company creates a **sandbox**,\na test copy of the company on the AT test environment, and its test keys, which start with `fiz_test_`.\n\n- Same base URL and requests: the key alone decides where a request goes. `GET /company` answers `\"environment\": \"sandbox\"`.\n- Documents are reported to the AT **test** environment only and never appear in e-Fatura. PDFs carry\n  \"DOCUMENTO DE TESTE — SEM VALIDADE FISCAL\" and certification number 9999; series names get a random suffix.\n- Only the company profile and its AT connection are copied: create customers and items yourself. The company must be connected to the AT.\n- Not available with a test key: bank endpoints, OAuth apps, email, payment links, issuing transport and\n  working documents. Recurring schedules are stored but never run.\n- The [MCP server](https://api.fiz.co/docs/mcp) accepts a test key in the `x-api-key` header: its invoicing tools then act on the sandbox.\n- A reset (at most 3 per 24 hours; deleting and creating again counts) wipes the sandbox and changes every id and key.\n\n## Issuing flow\nInvoices are first created as a **draft** (`POST /invoices`) and are only reported to the\nPortuguese tax authority (AT) at the moment of **issuance** (`POST /invoices/{id}/issue`). You\ncan validate all the data — and even generate the PDF — before issuing. Drafts never reach the AT;\nto rehearse issuing itself, use the sandbox (above).\n\n## Series and PDF templates\n- **Series** — list the account’s series at `GET /series` and pass the relevant `id` in the\n  `seriesId` field when creating an invoice to issue it in a specific series. If omitted, the\n  default series is used.\n- **PDF templates** — list templates at `GET /templates` and pass the relevant `id` in\n  `GET /invoices/{id}/pdf?templateId=...` to generate the PDF with that template. To install a\n  template in another company or the sandbox, export it with `GET /templates/{id}` and import it\n  with `POST /templates`. A template a partner application installs is its own: only it sees the\n  template, and it prints only the documents that application issued. How to build, check and\n  install templates: the [PDF template guide](/docs/templates); how they are made: the\n  [template reference](/docs/templates/reference).\n\n## Recurring invoices\nA schedule is an invoice template that FIZ issues — and reports to AT — on its own, at the\nfrequency you set (`POST /invoices/scheduled`: `MONTHLY` on day 1, `WEEKLY` on Monday, …).\nManage it from your system: `PATCH /invoices/scheduled/{id}` changes the frequency, dates or\nauto-send, or pauses and resumes it (`status`); `DELETE` ends it. Every document a schedule\nissues carries its id as `scheduleTemplateId`, so `GET /invoices?scheduleTemplateId=...`\nlists exactly what went out — that is how to reconcile. Requires a plan with recurring invoices.\n\n## Advance invoices\nAn advance invoice records money received before the goods or service are delivered; the final invoice\ndeducts it, instead of a credit note. Both are ordinary documents for the AT.\n\n- **The advance** — create an `INVOICE` or `INVOICE_RECEIPT` with `\"isAdvance\": true` (`POST /invoices`) and\n  issue it. Marking a new advance needs a paid plan (`402` otherwise).\n- **What is left** — `GET /customers/{id}/advances` lists the customer’s advances with something left to\n  deduct, per VAT rate; `GET /invoices/{id}` shows an advance’s `advanceBalance`.\n- **The final invoice** — give an item line a `lineId` of your choice and add a deduction line under it:\n  `{\"id\": \"<item id>\", \"quantity\": 5, \"lineId\": \"service\"}`, then\n  `{\"kind\": \"ADVANCE_DEDUCTION\", \"advanceInvoiceId\": \"<advance id>\", \"parentLineId\": \"service\", \"amount\": 60}`.\n  `amount` is without VAT; the line takes the VAT rate of its item line, which the advance must have too.\n  A final invoice the deductions bring to 0 is issued as paid.\n\n## Idempotency\nEvery write endpoint accepts an optional `Idempotency-Key` (a UUID, say), recommended for safe retries. Retrying a\nrequest with the same key returns the original response instead of executing it again — so a\ntimeout or a dropped connection never costs you a duplicate invoice. Send a new key for a new\nrequest. Keys are scoped to your API key (or to the app, authorizing user and company for registered REST clients) and are remembered for 30 days.\n\n- A replayed response carries `Idempotent-Replayed: true` and repeats the original status code.\n- Reusing a key with a different request body is rejected with `422`.\n- `409` means the first attempt is still running (retry with the same key, honouring `Retry-After`)\n  or that its outcome is unknown — check whether it took effect, then retry with a **new** key.\n\nA request we rejected before sending it on (a `400` from validation) leaves the key free to reuse.\nAny other failure — including one the invoicing backend reports — may already have taken effect, so\nthe key is spent: check the result, then use a new key. Correcting a rejected payload is a new\nrequest, so give it a new key.\n\nWrites without the header execute without replay protection. If a response is lost, check the result before repeating an unkeyed request.\n\n## Errors\nEvery error answers with a `4xx` or `5xx` status and one JSON shape: `statusCode`, `message` and,\nwhen the invoicing system refused the request, a `code`. Branch on the status and on `code`; the\n`message` is for people and its wording may change. When request validation fails, `message` is a\nlist with one line per field.\n\nEvery response carries an `X-Request-Id` header. Quote it when you contact support about a request.\n\n## Specification\nOpenAPI is available at [`/-json`](/-json) and [`/-yaml`](/-yaml), ideal for generating a REST\nclient.\nOfficial libraries: TypeScript (`npm install @fiz-co/sdk`), Python (`pip install fiz-sdk`)\nand PHP (`composer require fiz-co/sdk`); see [Libraries](/docs/libraries).\nFor AI coding agents: [`/llms.txt`](/llms.txt) indexes Markdown editions of these docs.\n\nWhat changed and when: the [API changelog](/docs/changelog), dated, newest first, with an\n[Atom feed](/docs/changelog.xml) to follow it.\n\n## For Claude and ChatGPT (MCP connector)\nFIZ is also an **MCP server**: connect it once and your assistant reads your documents, drafts\ninvoices and — only after you confirm each one — issues them.\n\nServer URL: `https://api.fiz.co/mcp`\n\n- **Claude** (web, desktop, mobile) — Settings → Connectors → *Add custom connector*, paste the URL,\n  then sign in to FIZ and choose the company and permissions.\n- **ChatGPT** — Settings → Apps & Connectors → *Create*, paste the URL, sign in to FIZ.\n- **Claude Code** — `claude mcp add --transport http fiz https://api.fiz.co/mcp`, then `/mcp` → Authenticate.\n\nNo API key is involved: access is an OAuth connection you can revoke at any time in\n[app.fiz.co/settings/integrations](https://app.fiz.co/settings/integrations). Details, permissions\nand the list of tools: [api.fiz.co/docs/mcp](/docs/mcp).\n\nPrefer a coding agent with shell access? The open-source *skill*\n[FIZ-co/fiz-invoicing-skill](https://github.com/FIZ-co/fiz-invoicing-skill) (MIT) drives this REST API instead.",
+    "description": "FIZ's public REST API for issuing and managing invoices, customers, and items.\n\n## Authentication\nAPI-key access requires an API key in the `x-api-key` header.\nEach key belongs to one account/NIF and issues only for that account. Create your key at\n[app.fiz.co/settings/integrations](https://app.fiz.co/settings/integrations).\n\nBuilding an integration for customers? Follow the [partner app guide](/docs/apps) for a working example, OAuth, signup, permissions and retries.\nRegistered apps can also use `Authorization: Bearer <access_token>` with resource `https://api.fiz.co`. Create an app at [Settings → Integrations](https://app.fiz.co/settings/integrations) and request explicit company consent. Never send a bearer and an API key together. A token for `/mcp` is not valid for REST.\n\nOAuth supports invoices, transport documents, working documents, customers and items (`invoicing.read`, `invoicing.write`, `invoicing.issue`), plus `GET /company` and `GET /series` (`company.read`). `GET /exports/saft-pt` requires the independent, explicitly requested `saft_pt.export` scope. Other routes require an API key. Registered apps read their own records; `invoicing.read_all` additionally permits company-wide reads, without permission to modify other records. Customer cards are separate for each app, even for the same tax number.\n\nBefore issuing, check `GET /company` for readiness reasons and send the draft’s `updatedAt` as `expectedUpdatedAt` in the issue body. A changed draft is rejected. Readiness is a preliminary check, not a guarantee for a particular document. OAuth grants share a 300-request/minute budget across API replicas; a 429 carries `Retry-After`.\n\n## Sandbox\nRehearse the whole flow (series, issuing, receipts, credit notes, PDFs) with no fiscal effect. On the API page in\n[Settings → Integrations](https://app.fiz.co/settings/integrations) the owner of the company creates a **sandbox**,\na test copy of the company on the AT test environment, and its test keys, which start with `fiz_test_`.\n\n- Same base URL and requests: the key alone decides where a request goes. `GET /company` answers `\"environment\": \"sandbox\"`.\n- Documents are reported to the AT **test** environment only and never appear in e-Fatura. PDFs carry\n  \"DOCUMENTO DE TESTE — SEM VALIDADE FISCAL\" and certification number 9999; series names get a random suffix.\n- Only the company profile and its AT connection are copied: create customers and items yourself. The company must be connected to the AT.\n- Not available with a test key: bank endpoints, OAuth apps, email, payment links, issuing transport and\n  working documents. Recurring schedules are stored but never run.\n- The [MCP server](https://api.fiz.co/docs/mcp) accepts a test key in the `x-api-key` header: its invoicing tools then act on the sandbox.\n- A reset (at most 3 per 24 hours; deleting and creating again counts) wipes the sandbox and changes every id and key.\n\n## Issuing flow\nInvoices are first created as a **draft** (`POST /invoices`) and are only reported to the\nPortuguese tax authority (AT) at the moment of **issuance** (`POST /invoices/{id}/issue`). You\ncan validate all the data — and even generate the PDF — before issuing. Drafts never reach the AT;\nto rehearse issuing itself, use the sandbox (above).\n\n## Series and PDF templates\n- **Series** — list the account’s series at `GET /series` and pass the relevant `id` in the\n  `seriesId` field when creating an invoice to issue it in a specific series. If omitted, the\n  default series is used.\n- **PDF templates** — list templates at `GET /templates` and pass the relevant `id` in\n  `GET /invoices/{id}/pdf?templateId=...` to generate the PDF with that template. To install a\n  template in another company or the sandbox, export it with `GET /templates/{id}` and import it\n  with `POST /templates`. A template a partner application installs is its own: only it sees the\n  template, and it prints only the documents that application issued. How to build, check and\n  install templates: the [PDF template guide](/docs/templates); how they are made: the\n  [template reference](/docs/templates/reference).\n\n## Recurring invoices\nA schedule is an invoice template that FIZ issues — and reports to AT — on its own, at the\nfrequency you set (`POST /invoices/scheduled`: `MONTHLY` on day 1, `WEEKLY` on Monday, …).\nManage it from your system: `PATCH /invoices/scheduled/{id}` changes the frequency, dates or\nauto-send, or pauses and resumes it (`status`); `DELETE` ends it. Every document a schedule\nissues carries its id as `scheduleTemplateId`, so `GET /invoices?scheduleTemplateId=...`\nlists exactly what went out — that is how to reconcile. Requires a plan with recurring invoices.\n\n## Advance invoices\nAn advance invoice records money received before the goods or service are delivered; the final invoice\ndeducts it, instead of a credit note. Both are ordinary documents for the AT.\n\n- **The advance** — create an `INVOICE` or `INVOICE_RECEIPT` with `\"isAdvance\": true` (`POST /invoices`) and\n  issue it. Marking a new advance needs a paid plan (`402` otherwise).\n- **What is left** — `GET /customers/{id}/advances` lists the customer’s advances with something left to\n  deduct, per VAT rate; `GET /invoices/{id}` shows an advance’s `advanceBalance`.\n- **The final invoice** — give an item line a `lineId` of your choice and add a deduction line under it:\n  `{\"id\": \"<item id>\", \"quantity\": 5, \"lineId\": \"service\"}`, then\n  `{\"kind\": \"ADVANCE_DEDUCTION\", \"advanceInvoiceId\": \"<advance id>\", \"parentLineId\": \"service\", \"amount\": 60}`.\n  `amount` is without VAT; the line takes the VAT rate of its item line, which the advance must have too.\n  A final invoice the deductions bring to 0 is issued as paid.\n\n## One receipt for several invoices\nA customer who pays several invoices with one transfer gets one receipt: `POST /invoices/pay` settles 2 to 50\nissued invoices of the same customer, each in full, and issues a single receipt (RG) for them.\n\n- **The payment** — `{\"invoiceIds\": [\"<id>\", \"<id>\"], \"method\": \"bankTransfer\", \"date\": \"2027-03-05\"}`. The response\n  has the `receipt` and each invoice with its status and its share of the payment.\n- **A refusal** — carries a `code` and, when one invoice is the cause, its `invoiceNumber`. No receipt is issued.\n- **`409 MULTI_RECEIPT_PAYMENT_NOT_RECORDED`** — the receipt `receiptNumber` was issued, but one invoice changed\n  meanwhile and its payment is not recorded. Repeat once with the same key; if the error persists, cancel the\n  receipt and register the payment again, with a new key.\n- **`409 MULTI_RECEIPT_UNFINISHED`** — also on `POST /invoices/{id}/pay`: the invoice is already on the receipt\n  `receiptNumber`, whose payment is not recorded on every invoice. Send exactly the `invoiceIds` of the error to\n  `POST /invoices/pay`, with a new key if they differ from those of your request: it finishes that receipt and\n  issues no other. An OAuth app gets `MULTI_RECEIPT_UNFINISHED_BY_COMPANY` when the company issued that\n  receipt in FIZ: only the company can finish it.\n- **Reading and undoing** — `GET /invoices/{id}` of the receipt lists the invoices in `settledInvoices`, and\n  `GET /invoices?parentInvoiceId=...` finds it by any of them. Cancelling the receipt\n  (`POST /invoices/{id}/cancel`) makes all of them unpaid again.\n\n## Idempotency\nEvery write endpoint accepts an optional `Idempotency-Key` (a UUID, say), recommended for safe retries. Retrying a\nrequest with the same key returns the original response instead of executing it again — so a\ntimeout or a dropped connection never costs you a duplicate invoice. Send a new key for a new\nrequest. Keys are scoped to your API key (or to the app, authorizing user and company for registered REST clients) and are remembered for 30 days.\n\n- A replayed response carries `Idempotent-Replayed: true` and repeats the original status code.\n- Reusing a key with a different request body is rejected with `422`.\n- `409` means the first attempt is still running (retry with the same key, honouring `Retry-After`)\n  or that its outcome is unknown — check whether it took effect, then retry with a **new** key.\n\nA request we rejected before sending it on (a `400` from validation) leaves the key free to reuse.\nAny other failure — including one the invoicing backend reports — may already have taken effect, so\nthe key is spent: check the result, then use a new key. Correcting a rejected payload is a new\nrequest, so give it a new key.\nThe exception is `POST /invoices/pay`: its key is never spent, so after any failure retry the same request with the same key.\n\nWrites without the header execute without replay protection. If a response is lost, check the result before repeating an unkeyed request.\n\n## Errors\nEvery error answers with a `4xx` or `5xx` status and one JSON shape: `statusCode`, `message` and,\nwhen the invoicing system refused the request, a `code`. Branch on the status and on `code`; the\n`message` is for people and its wording may change. When request validation fails, `message` is a\nlist with one line per field.\n\nEvery response carries an `X-Request-Id` header. Quote it when you contact support about a request.\n\n## Specification\nOpenAPI is available at [`/-json`](/-json) and [`/-yaml`](/-yaml), ideal for generating a REST\nclient.\nOfficial libraries: TypeScript (`npm install @fiz-co/sdk`), Python (`pip install fiz-sdk`)\nand PHP (`composer require fiz-co/sdk`); see [Libraries](/docs/libraries).\nFor AI coding agents: [`/llms.txt`](/llms.txt) indexes Markdown editions of these docs.\n\nWhat changed and when: the [API changelog](/docs/changelog), dated, newest first, with an\n[Atom feed](/docs/changelog.xml) to follow it.\n\n## For Claude and ChatGPT (MCP connector)\nFIZ is also an **MCP server**: connect it once and your assistant reads your documents, drafts\ninvoices and — only after you confirm each one — issues them.\n\nServer URL: `https://api.fiz.co/mcp`\n\n- **Claude** (web, desktop, mobile) — Settings → Connectors → *Add custom connector*, paste the URL,\n  then sign in to FIZ and choose the company and permissions.\n- **ChatGPT** — Settings → Apps & Connectors → *Create*, paste the URL, sign in to FIZ.\n- **Claude Code** — `claude mcp add --transport http fiz https://api.fiz.co/mcp`, then `/mcp` → Authenticate.\n\nNo API key is involved: access is an OAuth connection you can revoke at any time in\n[app.fiz.co/settings/integrations](https://app.fiz.co/settings/integrations). Details, permissions\nand the list of tools: [api.fiz.co/docs/mcp](/docs/mcp).\n\nPrefer a coding agent with shell access? The open-source *skill*\n[FIZ-co/fiz-invoicing-skill](https://github.com/FIZ-co/fiz-invoicing-skill) (MIT) drives this REST API instead.",
     "version": "1.1",
     "contact": {
       "name": "Get an API key",

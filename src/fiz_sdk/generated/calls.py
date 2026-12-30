@@ -58,6 +58,8 @@ from .schemas import (
     ItemsControllerFindAllQuery,
     PayInvoiceDto,
     PayInvoiceResponseDto,
+    PayInvoicesDto,
+    PayInvoicesResponseDto,
     PreviewTemplateDto,
     ProposalResponseDto,
     ProposalsControllerFindAllQuery,
@@ -302,6 +304,15 @@ class TypedCalls:
         body: PayInvoiceDto,
         **options: Unpack[RequestOptions],
     ) -> PayInvoiceResponseDto: ...
+
+    @overload
+    def call(
+        self,
+        operation_id: Literal["InvoicesController_payMany"],
+        *,
+        body: PayInvoicesDto,
+        **options: Unpack[RequestOptions],
+    ) -> PayInvoicesResponseDto: ...
 
     @overload
     def call(
