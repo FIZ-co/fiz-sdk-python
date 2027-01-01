@@ -21,6 +21,8 @@ from .schemas import (
     CreateCreditNoteResponseDto,
     CreateCustomerDto,
     CreateCustomerResponseDto,
+    CreateDebitNoteDto,
+    CreateDebitNoteResponseDto,
     CreateInvoiceDto,
     CreateInvoiceResponseDto,
     CreateItemDto,
@@ -238,6 +240,15 @@ class TypedCalls:
         body: CreateCreditNoteDto,
         **options: Unpack[RequestOptions],
     ) -> CreateCreditNoteResponseDto: ...
+
+    @overload
+    def call(
+        self,
+        operation_id: Literal["InvoicesController_createDebitNote"],
+        *,
+        body: CreateDebitNoteDto,
+        **options: Unpack[RequestOptions],
+    ) -> CreateDebitNoteResponseDto: ...
 
     @overload
     def call(

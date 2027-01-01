@@ -25,6 +25,9 @@ __all__ = [
     "CreateCreditNoteResponseDtoDocumentCurrency",
     "CreateCustomerDto",
     "CreateCustomerResponseDto",
+    "CreateDebitNoteDto",
+    "CreateDebitNoteResponseDto",
+    "CreateDebitNoteResponseDtoDocumentCurrency",
     "CreateInvoiceDto",
     "CreateInvoiceResponseDto",
     "CreateItemDto",
@@ -41,6 +44,7 @@ __all__ = [
     "CustomerDto",
     "CustomersControllerFindAdvancesQuery",
     "CustomersControllerFindAllQuery",
+    "DebitNoteItemDto",
     "DeleteInvoiceResponseDto",
     "DeleteProposalResponseDto",
     "DeleteTemplateResponseDto",
@@ -869,6 +873,116 @@ class CreateCustomerResponseDto(TypedDict):
     """Whether the customer is archived. An archived customer is left out of the default listing
     and can be restored with POST /customers/{id}/restore.
     """
+
+
+class DebitNoteItemDto(TypedDict):
+    itemId: NotRequired[ReadOnly[str]]
+    """Item identifier of the invoice line to correct (the invoice's `items[].ref`). Required
+    without `lineId`. Each invoice line can appear only once.
+    """
+    lineId: NotRequired[ReadOnly[str]]
+    """Identifier of the invoice line to correct (the invoice’s `items[].id`). Needed when the
+    invoice has more than one line of the same item at the same VAT rate (with different
+    discounts, for example); `itemId` and `taxRate` may then be left out, and must match the
+    line when given.
+    """
+    taxRate: NotRequired[ReadOnly[float]]
+    """VAT rate of the line (e.g. 23). Only needed when the same item appears on the invoice on
+    more than one line at different rates and the line is not named by `lineId`. It identifies
+    the line; it does not change the rate.
+    """
+    quantity: NotRequired[ReadOnly[float]]
+    """Quantity that was not billed, to add to the line (not the new total quantity), at the
+    current unit price of the line. Give quantity OR unitPrice, not both.
+    """
+    unitPrice: NotRequired[ReadOnly[float]]
+    """New unit price of the line (without VAT), above the current one. The note debits the
+    difference to the current price, which is net of the invoice's discounts, on the whole
+    quantity of the line. At most 7 decimals. Give quantity OR unitPrice, not both.
+    """
+
+
+class CreateDebitNoteDto(TypedDict):
+    parentInvoiceId: ReadOnly[str]
+    """Identifier of the invoice to correct: an INVOICE, INVOICE_RECEIPT or SIMPLIFIED_INVOICE
+    issued in FIZ. Refused for invoices that are cancelled or credited in full, imported from
+    another program, advance invoices (`isAdvance`) and invoices that deduct advances.
+    """
+    reason: NotRequired[ReadOnly[str]]
+    """Reason printed on the debit note. If omitted, "Preço ou quantidade faturados a menos" is
+    used ("Price or quantity invoiced short" when the company issues in English).
+    """
+    dueDate: NotRequired[ReadOnly[str]]
+    """Due date of the debit note, which the customer pays like an invoice (optional). If
+    omitted, the issue date is used.
+    """
+    issue: NotRequired[ReadOnly[bool]]
+    """Issue the debit note immediately (true) or leave it as a draft (false). It is issued by
+    default.
+    """
+    items: ReadOnly[list[DebitNoteItemDto]]
+    """The invoice lines to correct and, on each, the quantity that was not billed (`quantity`)
+    or the new unit price (`unitPrice`). Lines not listed stay as they are. Quantities and
+    prices start from the line as the credit/debit notes already issued on this invoice left
+    it. Each line is named by its item (`itemId`) or by the line itself (`lineId`). An item
+    that is not on the invoice cannot be added here: it takes a new invoice.
+    """
+
+
+class CreateDebitNoteResponseDtoDocumentCurrency(TypedDict):
+    """The currency the document was issued in for the customer, when it is not the euro (USD,
+    GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments
+    are always in euros; this block carries the document’s currency, the total in it and the
+    exchange rate. Absent on a document in euros.
+    """
+
+    currency: str
+    """ISO 4217 code of the document’s currency."""
+    total: float | None
+    """The document total in that currency: what the customer pays; on a receipt, the amount of
+    the payment it records.
+    """
+    exchangeRate: float | None
+    """Units of the currency per 1 EUR. Fixed at issue; on a draft, the current rate."""
+
+
+class CreateDebitNoteResponseDto(TypedDict):
+    status: str
+    """Document status"""
+    taxPointDate: str | None
+    """Date of supply, when recorded (art. 36.º n.º 5 al. f) CIVA). Comes back null when it was
+    not recorded — the issue date applies in that case.
+    """
+    customer: CustomerDto | None
+    """Customer"""
+    summary: InvoiceSummaryDto | None
+    """Document summary"""
+    documentCurrency: NotRequired[CreateDebitNoteResponseDtoDocumentCurrency]
+    """The currency the document was issued in for the customer, when it is not the euro (USD,
+    GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments
+    are always in euros; this block carries the document’s currency, the total in it and the
+    exchange rate. Absent on a document in euros.
+    """
+    id: str
+    """Unique debit note identifier"""
+    documentType: str | None
+    """Document type"""
+    number: str | None
+    """Debit note number. Null when created as a draft (issue: false) — it is assigned on issue."""
+    atcud: str | None
+    """Unique document code (ATCUD). Null when created as a draft (issue: false); assigned on
+    issue.
+    """
+    reason: str | None
+    """Debit note reason"""
+    parentInvoiceId: str | None
+    """Identifier of the corrected invoice"""
+    parentInvoiceNumber: str | None
+    """Number of the corrected invoice"""
+    dueDate: str | None
+    """Due date of the debit note"""
+    items: list[InvoiceItemResponseDto] | None
+    """Debit note items: for each corrected line, only the difference debited"""
 
 
 class InvoiceLineDto(TypedDict):

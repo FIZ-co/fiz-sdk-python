@@ -1448,9 +1448,211 @@
         ]
       }
     },
+    "/invoices/debit-notes": {
+      "post": {
+        "description": "Creates a debit note on the invoice given in parentInvoiceId, to correct a price or a quantity that was billed too low. Each listed line debits the missing quantity or the difference to a new unit price, at the VAT rate of the invoice line; the customer is the invoice's. By default the debit note is issued (issue=true). The customer pays it like an invoice: record the payment with POST /invoices/{id}/pay, with the id of the note. A new item takes a new invoice and a price billed too high takes a credit note; a wrong VAT rate is corrected in the FIZ app (\"Corrigir documento\"). Send `Idempotency-Key`: without it, repeating a request with `quantity` issues a second note.",
+        "operationId": "InvoicesController_createDebitNote",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "description": "Optional idempotency key, recommended for safely retrying writes (a UUID, say). Retrying the request with the same key returns the original response instead of executing it again. At most 128 printable ASCII characters.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Data required to create the debit note",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDebitNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Debit note created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateDebitNoteResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid data, or the line is not on the invoice, the price is not above the current one, earlier notes do not tell the current price or quantity of the line, the connection cannot see all the notes on the invoice, a note sent to be issued has no known outcome yet, or the invoice does not accept a debit note",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - API key missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key does not allow this operation.\n\nThe OAuth connection lacks the required scope for this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invoice to correct (parentInvoiceId) not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The invoice to correct has not been reported to the AT yet (retry once it has, with a new idempotency key), or a request with this idempotency key is still being processed, or the outcome of the first attempt is unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The idempotency key was already used with a different request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The OAuth connection’s request limit is reached. Nothing was executed: repeat the same request after Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before repeating the request",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              },
+              "X-Request-Id": {
+                "description": "Request identifier. Quote it when contacting support about this request.",
+                "schema": {
+                  "type": "string",
+                  "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a debit note",
+        "tags": [
+          "Invoices"
+        ]
+      }
+    },
     "/invoices/{id}": {
       "patch": {
-        "description": "Updates the fields of a draft invoice. Only the provided fields are changed.",
+        "description": "Updates the fields of a draft invoice. Only the provided fields are changed. On a debit note draft, customerId and summary are refused (400): they come from the invoice it corrects.",
         "operationId": "InvoicesController_update",
         "parameters": [
           {
@@ -2012,7 +2214,7 @@
     },
     "/invoices/{id}/issue": {
       "post": {
-        "description": "Issues the invoice with the given ID.",
+        "description": "Issues the invoice with the given ID. Issuing a credit or debit note draft also needs the API key permission INVOICES_CREDIT (403 without it).",
         "operationId": "InvoicesController_issue",
         "parameters": [
           {
@@ -14148,6 +14350,226 @@
           "customer",
           "items",
           "summary"
+        ]
+      },
+      "DebitNoteItemDto": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "Item identifier of the invoice line to correct (the invoice's `items[].ref`). Required without `lineId`. Each invoice line can appear only once.",
+            "example": "68483e978073231c3947077c"
+          },
+          "lineId": {
+            "type": "string",
+            "description": "Identifier of the invoice line to correct (the invoice’s `items[].id`). Needed when the invoice has more than one line of the same item at the same VAT rate (with different discounts, for example); `itemId` and `taxRate` may then be left out, and must match the line when given.",
+            "example": "6900afc7e9a04d2adc897c70"
+          },
+          "taxRate": {
+            "type": "number",
+            "description": "VAT rate of the line (e.g. 23). Only needed when the same item appears on the invoice on more than one line at different rates and the line is not named by `lineId`. It identifies the line; it does not change the rate.",
+            "example": 23
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Quantity that was not billed, to add to the line (not the new total quantity), at the current unit price of the line. Give quantity OR unitPrice, not both.",
+            "example": 2
+          },
+          "unitPrice": {
+            "type": "number",
+            "description": "New unit price of the line (without VAT), above the current one. The note debits the difference to the current price, which is net of the invoice's discounts, on the whole quantity of the line. At most 7 decimals. Give quantity OR unitPrice, not both.",
+            "example": 120
+          }
+        }
+      },
+      "CreateDebitNoteDto": {
+        "type": "object",
+        "properties": {
+          "parentInvoiceId": {
+            "type": "string",
+            "description": "Identifier of the invoice to correct: an INVOICE, INVOICE_RECEIPT or SIMPLIFIED_INVOICE issued in FIZ. Refused for invoices that are cancelled or credited in full, imported from another program, advance invoices (`isAdvance`) and invoices that deduct advances.",
+            "example": "6900afc7e9a04d2adc897c68"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Reason printed on the debit note. If omitted, \"Preço ou quantidade faturados a menos\" is used (\"Price or quantity invoiced short\" when the company issues in English).",
+            "example": "Preço unitário faturado abaixo do acordado",
+            "maxLength": 255
+          },
+          "dueDate": {
+            "type": "string",
+            "description": "Due date of the debit note, which the customer pays like an invoice (optional). If omitted, the issue date is used.",
+            "example": "2026-01-31"
+          },
+          "issue": {
+            "type": "boolean",
+            "description": "Issue the debit note immediately (true) or leave it as a draft (false). It is issued by default.",
+            "example": true,
+            "default": true
+          },
+          "items": {
+            "description": "The invoice lines to correct and, on each, the quantity that was not billed (`quantity`) or the new unit price (`unitPrice`). Lines not listed stay as they are. Quantities and prices start from the line as the credit/debit notes already issued on this invoice left it. Each line is named by its item (`itemId`) or by the line itself (`lineId`). An item that is not on the invoice cannot be added here: it takes a new invoice.",
+            "example": [
+              {
+                "itemId": "68483e978073231c3947077c",
+                "unitPrice": 120
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DebitNoteItemDto"
+            }
+          }
+        },
+        "required": [
+          "parentInvoiceId",
+          "items"
+        ]
+      },
+      "CreateDebitNoteResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Document status",
+            "example": "ISSUED"
+          },
+          "taxPointDate": {
+            "type": "string",
+            "description": "Date of supply, when recorded (art. 36.º n.º 5 al. f) CIVA). Comes back null when it was not recorded — the issue date applies in that case.",
+            "example": "2025-10-20T07:00:00.000Z",
+            "format": "date-time",
+            "nullable": true
+          },
+          "customer": {
+            "description": "Customer",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CustomerDto"
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "summary": {
+            "description": "Document summary",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceSummaryDto"
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "documentCurrency": {
+            "type": "object",
+            "description": "The currency the document was issued in for the customer, when it is not the euro (USD, GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments are always in euros; this block carries the document’s currency, the total in it and the exchange rate. Absent on a document in euros.",
+            "required": [
+              "currency",
+              "total",
+              "exchangeRate"
+            ],
+            "properties": {
+              "currency": {
+                "type": "string",
+                "description": "ISO 4217 code of the document’s currency.",
+                "example": "USD"
+              },
+              "total": {
+                "type": "number",
+                "nullable": true,
+                "description": "The document total in that currency: what the customer pays; on a receipt, the amount of the payment it records.",
+                "example": 108.12
+              },
+              "exchangeRate": {
+                "type": "number",
+                "nullable": true,
+                "description": "Units of the currency per 1 EUR. Fixed at issue; on a draft, the current rate.",
+                "example": 1.0812
+              }
+            }
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique debit note identifier",
+            "example": "6900b1d2e9a04d2adc897d92"
+          },
+          "documentType": {
+            "type": "string",
+            "description": "Document type",
+            "example": "DEBIT_NOTE",
+            "nullable": true
+          },
+          "number": {
+            "type": "string",
+            "description": "Debit note number. Null when created as a draft (issue: false) — it is assigned on issue.",
+            "example": "ND FIZ2026/3",
+            "nullable": true
+          },
+          "atcud": {
+            "type": "string",
+            "description": "Unique document code (ATCUD). Null when created as a draft (issue: false); assigned on issue.",
+            "example": "J6BR42T7-3",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "description": "Debit note reason",
+            "example": "Preço ou quantidade faturados a menos",
+            "nullable": true
+          },
+          "parentInvoiceId": {
+            "type": "string",
+            "description": "Identifier of the corrected invoice",
+            "example": "6900afc7e9a04d2adc897c68",
+            "nullable": true
+          },
+          "parentInvoiceNumber": {
+            "type": "string",
+            "description": "Number of the corrected invoice",
+            "example": "FT FIZ2026/336",
+            "nullable": true
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Due date of the debit note",
+            "example": "2026-01-31T12:00:00.000Z",
+            "nullable": true
+          },
+          "items": {
+            "description": "Debit note items: for each corrected line, only the difference debited",
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceItemResponseDto"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "taxPointDate",
+          "customer",
+          "summary",
+          "id",
+          "documentType",
+          "number",
+          "atcud",
+          "reason",
+          "parentInvoiceId",
+          "parentInvoiceNumber",
+          "dueDate",
+          "items"
         ]
       },
       "UpdateInvoiceDto": {
