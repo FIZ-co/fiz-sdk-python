@@ -21,6 +21,8 @@ from .schemas import (
     CreateCreditNoteResponseDto,
     CreateCustomerDto,
     CreateCustomerResponseDto,
+    CreateDebitNoteDto,
+    CreateDebitNoteResponseDto,
     CreateInvoiceDto,
     CreateInvoiceResponseDto,
     CreateItemDto,
@@ -30,6 +32,8 @@ from .schemas import (
     CreateTemplateDto,
     CreateTransportDocumentDto,
     CreateWorkingDocumentDto,
+    CustomerAdvancesPageDto,
+    CustomersControllerFindAdvancesQuery,
     CustomersControllerFindAllQuery,
     DeleteInvoiceResponseDto,
     DeleteProposalResponseDto,
@@ -56,6 +60,8 @@ from .schemas import (
     ItemsControllerFindAllQuery,
     PayInvoiceDto,
     PayInvoiceResponseDto,
+    PayInvoicesDto,
+    PayInvoicesResponseDto,
     PreviewTemplateDto,
     ProposalResponseDto,
     ProposalsControllerFindAllQuery,
@@ -132,6 +138,16 @@ class TypedCalls:
         path: Mapping[str, str],
         **options: Unpack[RequestOptions],
     ) -> CreateCustomerResponseDto: ...
+
+    @overload
+    def call(
+        self,
+        operation_id: Literal["CustomersController_findAdvances"],
+        *,
+        path: Mapping[str, str],
+        query: CustomersControllerFindAdvancesQuery | None = None,
+        **options: Unpack[RequestOptions],
+    ) -> CustomerAdvancesPageDto: ...
 
     @overload
     def call(
@@ -228,6 +244,15 @@ class TypedCalls:
     @overload
     def call(
         self,
+        operation_id: Literal["InvoicesController_createDebitNote"],
+        *,
+        body: CreateDebitNoteDto,
+        **options: Unpack[RequestOptions],
+    ) -> CreateDebitNoteResponseDto: ...
+
+    @overload
+    def call(
+        self,
         operation_id: Literal["InvoicesController_delete"],
         *,
         path: Mapping[str, str],
@@ -290,6 +315,15 @@ class TypedCalls:
         body: PayInvoiceDto,
         **options: Unpack[RequestOptions],
     ) -> PayInvoiceResponseDto: ...
+
+    @overload
+    def call(
+        self,
+        operation_id: Literal["InvoicesController_payMany"],
+        *,
+        body: PayInvoicesDto,
+        **options: Unpack[RequestOptions],
+    ) -> PayInvoicesResponseDto: ...
 
     @overload
     def call(

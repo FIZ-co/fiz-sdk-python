@@ -8,6 +8,7 @@ from typing import Any, Literal
 from .._compat import NotRequired, ReadOnly, TypedDict
 
 __all__ = [
+    "AdvanceRateBalanceDto",
     "BankConnectionResponseDto",
     "BankControllerGetTransactionsQuery",
     "BankTransactionResponseDto",
@@ -21,8 +22,12 @@ __all__ = [
     "CompanyVatSettingsDto",
     "CreateCreditNoteDto",
     "CreateCreditNoteResponseDto",
+    "CreateCreditNoteResponseDtoDocumentCurrency",
     "CreateCustomerDto",
     "CreateCustomerResponseDto",
+    "CreateDebitNoteDto",
+    "CreateDebitNoteResponseDto",
+    "CreateDebitNoteResponseDtoDocumentCurrency",
     "CreateInvoiceDto",
     "CreateInvoiceResponseDto",
     "CreateItemDto",
@@ -33,9 +38,13 @@ __all__ = [
     "CreateTransportDocumentDto",
     "CreateWorkingDocumentDto",
     "CreditNoteItemDto",
+    "CustomerAdvanceDto",
+    "CustomerAdvancesPageDto",
     "CustomerDataDto",
     "CustomerDto",
+    "CustomersControllerFindAdvancesQuery",
     "CustomersControllerFindAllQuery",
+    "DebitNoteItemDto",
     "DeleteInvoiceResponseDto",
     "DeleteProposalResponseDto",
     "DeleteTemplateResponseDto",
@@ -61,12 +70,15 @@ __all__ = [
     "ExportsControllerExportSaftPtQuery",
     "GetSeriesResponseDto",
     "InstallationDto",
+    "InvoiceAdvanceRefDto",
     "InvoiceEmailDeliveryDto",
     "InvoiceItemDto",
     "InvoiceItemResponseDto",
+    "InvoiceLineDto",
     "InvoiceListItemResponseDto",
     "InvoiceListItemResponseDtoCustomer",
     "InvoiceListItemResponseDtoCustomerData",
+    "InvoiceListItemResponseDtoDocumentCurrency",
     "InvoiceListItemResponseDtoOnlinePayment",
     "InvoiceListItemResponseDtoOnlinePaymentMultibanco",
     "InvoiceListItemResponseDtoSummary",
@@ -76,6 +88,7 @@ __all__ = [
     "InvoiceResponseDtoAdvanceBalanceByRateItem",
     "InvoiceResponseDtoCustomer",
     "InvoiceResponseDtoCustomerData",
+    "InvoiceResponseDtoDocumentCurrency",
     "InvoiceResponseDtoIssuer",
     "InvoiceResponseDtoIssuerData",
     "InvoiceResponseDtoItemsItem",
@@ -87,6 +100,8 @@ __all__ = [
     "InvoiceResponseDtoPayment",
     "InvoiceResponseDtoQrCode",
     "InvoiceResponseDtoSeries",
+    "InvoiceResponseDtoSettledInvoicesItem",
+    "InvoiceResponseDtoSettledInvoicesItemPayment",
     "InvoiceResponseDtoSummary",
     "InvoiceResponseDtoSyncWithAt",
     "InvoiceScheduleAutoSendEmailsDto",
@@ -104,12 +119,17 @@ __all__ = [
     "ItemMetaDto",
     "ItemsControllerFindAllQuery",
     "LegacyPaymentDto",
+    "PaidInvoiceDto",
     "PayInvoiceDto",
     "PayInvoiceItemDto",
     "PayInvoiceItemMetaDto",
     "PayInvoiceReceiptDto",
     "PayInvoiceResponseDto",
+    "PayInvoicesDto",
+    "PayInvoicesReceiptDto",
+    "PayInvoicesResponseDto",
     "PaymentDto",
+    "PaymentWithholding",
     "PersonalCategoryTotalDto",
     "PreviewTemplateDto",
     "ProposalResponseDto",
@@ -119,6 +139,7 @@ __all__ = [
     "ReadinessReasonDto",
     "RelatedDocumentDto",
     "ScheduledInvoiceResponseDto",
+    "ScheduledInvoiceResponseDtoDocumentCurrency",
     "ScheduledInvoicesControllerFindAllQuery",
     "SendInvoiceEmailDto",
     "SendInvoiceEmailResponseDto",
@@ -174,6 +195,21 @@ __all__ = [
     "WorkingDocumentsControllerFindAllQuery",
     "WorkingDocumentsControllerGetPdfQuery",
 ]
+
+
+class AdvanceRateBalanceDto(TypedDict):
+    vatRate: Literal["EXEMPT", "INTERMEDIATE", "NORMAL", "REDUCED"] | None
+    """VAT category"""
+    taxRate: float
+    """VAT rate (%)"""
+    exemptionCode: str | None
+    """VAT exemption reason (M code), on an exempt rate"""
+    base: float
+    """Taxable base of the advance at this rate"""
+    remaining: float
+    """What is left to deduct at this rate (without VAT). A deduction goes under an item line
+    with this rate and exemption.
+    """
 
 
 class BankConnectionResponseDto(TypedDict):
@@ -424,8 +460,8 @@ class CompanyResponseDto(TypedDict):
     and editable, not the AT portal's record
     """
     grantedScopes: list[str]
-    """OAuth scopes this token carries (wire form, e.g. invoicing.issue). An API key carries
-    every scope.
+    """OAuth scopes this token carries (wire form, e.g. invoicing.issue). Restricted API keys
+    report only fully granted scopes.
     """
     requestedScopes: list[str]
     """Scopes the application asked for at consent. A difference from grantedScopes is reported
@@ -534,6 +570,23 @@ class CreateCreditNoteDto(TypedDict):
     """
 
 
+class CreateCreditNoteResponseDtoDocumentCurrency(TypedDict):
+    """The currency the document was issued in for the customer, when it is not the euro (USD,
+    GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments
+    are always in euros; this block carries the document’s currency, the total in it and the
+    exchange rate. Absent on a document in euros.
+    """
+
+    currency: str
+    """ISO 4217 code of the document’s currency."""
+    total: float | None
+    """The document total in that currency: what the customer pays; on a receipt, the amount of
+    the payment it records.
+    """
+    exchangeRate: float | None
+    """Units of the currency per 1 EUR. Fixed at issue; on a draft, the current rate."""
+
+
 class CustomerDataDto(TypedDict):
     taxpayerNumber: str | None
     """Tax number (NIF)"""
@@ -552,6 +605,19 @@ class CustomerDto(TypedDict):
     """Customer identifier"""
     data: CustomerDataDto | None
     """Customer data"""
+
+
+class InvoiceAdvanceRefDto(TypedDict):
+    invoiceId: str
+    """Advance invoice identifier"""
+    number: str
+    """Advance invoice number"""
+    date: str
+    """Advance invoice date"""
+    paymentDate: str | None
+    """Payment date of the advance: the FR's own date, or the date of the FT's latest receipt or
+    recorded payment. null on an FT with no recorded payment.
+    """
 
 
 class ItemDataDto(TypedDict):
@@ -618,6 +684,15 @@ class InvoiceItemResponseDto(TypedDict):
     """Only on credit/debit note lines: the `id` of the corrected invoice line this line changes.
     Absent on older notes and on notes created without naming the line.
     """
+    kind: NotRequired[Literal["ADVANCE_DEDUCTION"] | None]
+    """ADVANCE_DEDUCTION: an advance deduction line. Its amounts are negative, it belongs to the
+    item line parentItemId of the same document and has no catalogue item (ref). Absent on
+    ordinary lines.
+    """
+    parentItemId: NotRequired[str | None]
+    """With kind ADVANCE_DEDUCTION: the `id` of the item line the deduction belongs to."""
+    advanceRef: NotRequired[InvoiceAdvanceRefDto | None]
+    """With kind ADVANCE_DEDUCTION: the advance invoice deducted."""
 
 
 class InvoiceSummaryDto(TypedDict):
@@ -706,6 +781,12 @@ class CreateCreditNoteResponseDto(TypedDict):
     """Credit note items"""
     summary: InvoiceSummaryDto | None
     """Document summary"""
+    documentCurrency: NotRequired[CreateCreditNoteResponseDtoDocumentCurrency]
+    """The currency the document was issued in for the customer, when it is not the euro (USD,
+    GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments
+    are always in euros; this block carries the document’s currency, the total in it and the
+    exchange rate. Absent on a document in euros.
+    """
 
 
 class CreateCustomerDto(TypedDict):
@@ -718,9 +799,15 @@ class CreateCustomerDto(TypedDict):
     email: NotRequired[ReadOnly[str]]
     """Customer email"""
     taxpayerNumber: NotRequired[ReadOnly[str]]
-    """Tax number (NIF)"""
+    """Tax number. With `country` PT it is validated as a Portuguese NIF/NIPC: 9 digits with a
+    check digit. For a foreign customer, send their `country`: the number is stored without
+    the Portuguese check. Customer without a tax number: when creating, omit the field
+    (999999990, the final consumer, is refused).
+    """
     country: NotRequired[ReadOnly[str]]
-    """Country code (ISO 3166-1 alpha-2)"""
+    """Country code (ISO 3166-1 alpha-2). Decides how `taxpayerNumber` is validated: with PT (the
+    default) it is checked as a Portuguese NIF/NIPC.
+    """
     phone: NotRequired[ReadOnly[str]]
     """Phone"""
     mobile: NotRequired[ReadOnly[str]]
@@ -770,6 +857,10 @@ class CreateCustomerResponseDto(TypedDict):
     """Postal code"""
     country: str | None
     """Country code"""
+    currency: str | None
+    """The currency the FIZ app issues invoices to this customer in by default (EUR, USD, GBP,
+    …), or empty when none is set. Documents created through the API are always in euros.
+    """
     phone: str | None
     """Phone"""
     fax: str | None
@@ -784,11 +875,125 @@ class CreateCustomerResponseDto(TypedDict):
     """
 
 
-class InvoiceItemDto(TypedDict):
-    id: ReadOnly[str]
-    """Item identifier"""
-    quantity: ReadOnly[float]
-    """Item quantity"""
+class DebitNoteItemDto(TypedDict):
+    itemId: NotRequired[ReadOnly[str]]
+    """Item identifier of the invoice line to correct (the invoice's `items[].ref`). Required
+    without `lineId`. Each invoice line can appear only once.
+    """
+    lineId: NotRequired[ReadOnly[str]]
+    """Identifier of the invoice line to correct (the invoice’s `items[].id`). Needed when the
+    invoice has more than one line of the same item at the same VAT rate (with different
+    discounts, for example); `itemId` and `taxRate` may then be left out, and must match the
+    line when given.
+    """
+    taxRate: NotRequired[ReadOnly[float]]
+    """VAT rate of the line (e.g. 23). Only needed when the same item appears on the invoice on
+    more than one line at different rates and the line is not named by `lineId`. It identifies
+    the line; it does not change the rate.
+    """
+    quantity: NotRequired[ReadOnly[float]]
+    """Quantity that was not billed, to add to the line (not the new total quantity), at the
+    current unit price of the line. Give quantity OR unitPrice, not both.
+    """
+    unitPrice: NotRequired[ReadOnly[float]]
+    """New unit price of the line (without VAT), above the current one. The note debits the
+    difference to the current price, which is net of the invoice's discounts, on the whole
+    quantity of the line. At most 7 decimals. Give quantity OR unitPrice, not both.
+    """
+
+
+class CreateDebitNoteDto(TypedDict):
+    parentInvoiceId: ReadOnly[str]
+    """Identifier of the invoice to correct: an INVOICE, INVOICE_RECEIPT or SIMPLIFIED_INVOICE
+    issued in FIZ. Refused for invoices that are cancelled or credited in full, imported from
+    another program, advance invoices (`isAdvance`) and invoices that deduct advances.
+    """
+    reason: NotRequired[ReadOnly[str]]
+    """Reason printed on the debit note. If omitted, "Preço ou quantidade faturados a menos" is
+    used ("Price or quantity invoiced short" when the company issues in English).
+    """
+    dueDate: NotRequired[ReadOnly[str]]
+    """Due date of the debit note, which the customer pays like an invoice (optional). If
+    omitted, the issue date is used.
+    """
+    issue: NotRequired[ReadOnly[bool]]
+    """Issue the debit note immediately (true) or leave it as a draft (false). It is issued by
+    default.
+    """
+    items: ReadOnly[list[DebitNoteItemDto]]
+    """The invoice lines to correct and, on each, the quantity that was not billed (`quantity`)
+    or the new unit price (`unitPrice`). Lines not listed stay as they are. Quantities and
+    prices start from the line as the credit/debit notes already issued on this invoice left
+    it. Each line is named by its item (`itemId`) or by the line itself (`lineId`). An item
+    that is not on the invoice cannot be added here: it takes a new invoice.
+    """
+
+
+class CreateDebitNoteResponseDtoDocumentCurrency(TypedDict):
+    """The currency the document was issued in for the customer, when it is not the euro (USD,
+    GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments
+    are always in euros; this block carries the document’s currency, the total in it and the
+    exchange rate. Absent on a document in euros.
+    """
+
+    currency: str
+    """ISO 4217 code of the document’s currency."""
+    total: float | None
+    """The document total in that currency: what the customer pays; on a receipt, the amount of
+    the payment it records.
+    """
+    exchangeRate: float | None
+    """Units of the currency per 1 EUR. Fixed at issue; on a draft, the current rate."""
+
+
+class CreateDebitNoteResponseDto(TypedDict):
+    status: str
+    """Document status"""
+    taxPointDate: str | None
+    """Date of supply, when recorded (art. 36.º n.º 5 al. f) CIVA). Comes back null when it was
+    not recorded — the issue date applies in that case.
+    """
+    customer: CustomerDto | None
+    """Customer"""
+    summary: InvoiceSummaryDto | None
+    """Document summary"""
+    documentCurrency: NotRequired[CreateDebitNoteResponseDtoDocumentCurrency]
+    """The currency the document was issued in for the customer, when it is not the euro (USD,
+    GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments
+    are always in euros; this block carries the document’s currency, the total in it and the
+    exchange rate. Absent on a document in euros.
+    """
+    id: str
+    """Unique debit note identifier"""
+    documentType: str | None
+    """Document type"""
+    number: str | None
+    """Debit note number. Null when created as a draft (issue: false) — it is assigned on issue."""
+    atcud: str | None
+    """Unique document code (ATCUD). Null when created as a draft (issue: false); assigned on
+    issue.
+    """
+    reason: str | None
+    """Debit note reason"""
+    parentInvoiceId: str | None
+    """Identifier of the corrected invoice"""
+    parentInvoiceNumber: str | None
+    """Number of the corrected invoice"""
+    dueDate: str | None
+    """Due date of the debit note"""
+    items: list[InvoiceItemResponseDto] | None
+    """Debit note items: for each corrected line, only the difference debited"""
+
+
+class InvoiceLineDto(TypedDict):
+    id: NotRequired[ReadOnly[str]]
+    """Catalogue item identifier. Required on an item line; not sent on a deduction line (kind
+    ADVANCE_DEDUCTION).
+    """
+    quantity: NotRequired[ReadOnly[float]]
+    """Item quantity, from 0.001 (decimals allowed, e.g. 0.75 for an item sold by the kilogram).
+    Required on an item line; not sent on a deduction line.
+    """
     unitPrice: NotRequired[ReadOnly[float]]
     """Unit price before VAT for this line (optional). Overrides the item's price on this
     document only: the catalogue item keeps its price. Send unitPrice OR unitPriceWithVat, not
@@ -839,6 +1044,40 @@ class InvoiceItemDto(TypedDict):
     """This line's VAT territory (optional): CONTINENTAL, MADEIRA or AZORES. Bills the line at
     that territory's rate, on this document only. If omitted, the line follows the item's
     territory.
+    """
+    lineId: NotRequired[ReadOnly[str]]
+    """An identifier of your choice for this line (optional, unique in the request), for a
+    deduction line to name in parentLineId. Not stored: the line gets its own `id` in the
+    response.
+    """
+    kind: NotRequired[ReadOnly[Literal["ADVANCE_DEDUCTION"]]]
+    """ADVANCE_DEDUCTION: the line deducts an advance invoice (Despacho n.º 8632/2014, point
+    2.2.6) instead of selling an item. It takes only advanceInvoiceId, parentLineId and
+    amount; quantity 1, no catalogue item, discount or withholding of its own, and the VAT
+    rate, exemption, territory and type of the item line it belongs to, which the advance must
+    also have. The description is generated ("Dedução do adiantamento FR … de …"). INVOICE,
+    INVOICE_RECEIPT and SIMPLIFIED_INVOICE only, without a global discount, and the document
+    total cannot be negative (0 is accepted); never on a recurring invoice template (400).
+    Omitted on an item line.
+    """
+    advanceInvoiceId: NotRequired[ReadOnly[str]]
+    """With kind ADVANCE_DEDUCTION, required: the advance invoice to deduct, an issued INVOICE or
+    INVOICE_RECEIPT of the same customer (same tax number, or the same customer record when
+    the documents have none). A customer's advances and what is left of each: GET
+    /customers/{id}/advances. Deducting an invoice not yet marked as an advance (isAdvance)
+    marks it, which needs a paid plan (402 SUBSCRIPTION_FEATURE_NOT_AVAILABLE); deducting an
+    existing advance works on every plan.
+    """
+    parentLineId: NotRequired[ReadOnly[str]]
+    """With kind ADVANCE_DEDUCTION, required: the lineId of the item line of this same request it
+    deducts from. Several deductions can sit under one line (two advances, say), up to that
+    line’s net amount.
+    """
+    amount: NotRequired[ReadOnly[float]]
+    """With kind ADVANCE_DEDUCTION, required: the amount to deduct, without VAT (positive; the
+    line carries it negative). The VAT is at the item line's rate. It cannot exceed the item
+    line's net amount (400 ADVANCE_DEDUCTION_EXCEEDS_ITEM) or what is left of the advance at
+    that rate (400 ADVANCE_DEDUCTION_EXCEEDS_REMAINING).
     """
 
 
@@ -896,10 +1135,22 @@ class CreateInvoiceDto(TypedDict):
     """
     notes: NotRequired[ReadOnly[str]]
     """Invoice notes (optional)"""
-    items: ReadOnly[list[InvoiceItemDto]]
-    """List of invoice items. Each line references a catalogue item; price, discount, withholding
-    and VAT can be set per line, for this document only. The example combines a taxed service
-    and expenses paid on the client's behalf, exempt under M01.
+    items: ReadOnly[list[InvoiceLineDto]]
+    """Invoice lines. An item line references a catalogue item; price, discount, withholding and
+    VAT can be set per line, for this document only. On an INVOICE, INVOICE_RECEIPT or
+    SIMPLIFIED_INVOICE, a line with kind ADVANCE_DEDUCTION deducts an advance invoice under
+    the item line whose lineId it gives in parentLineId (see "Advance invoices" in the API
+    overview). The example combines a taxed service and expenses paid on behalf of the
+    customer, exempt under M01.
+    """
+    isAdvance: NotRequired[ReadOnly[bool]]
+    """Advance invoice (optional): the document records a payment received before the goods are
+    delivered or the service is performed, to be deducted later in a final invoice of the same
+    customer with a kind ADVANCE_DEDUCTION line. INVOICE and INVOICE_RECEIPT only (another
+    type: 400 ADVANCE_NOT_ALLOWED_FOR_DOCUMENT); not on an intra-EU supply of goods (M16, 400
+    ADVANCE_NOT_ALLOWED_FOR_INTRA_EU_GOODS). Needs a paid plan (402
+    SUBSCRIPTION_FEATURE_NOT_AVAILABLE). For the AT it is an invoice like any other: nothing
+    advance-specific is reported. Refused (400) on a recurring invoice template.
     """
     summary: NotRequired[ReadOnly[InvoiceSummaryInputDto]]
     """Invoice summary with global discount (optional)"""
@@ -955,6 +1206,10 @@ class CreateInvoiceResponseDto(TypedDict):
     taxPointDate: str | None
     """Date of supply, when recorded (art. 36.º n.º 5 al. f) CIVA). Comes back null when it was
     not recorded — the issue date applies in that case.
+    """
+    isAdvance: bool | None
+    """Advance invoice (an FT or FR recording a payment received in advance), to be deducted
+    later in a final invoice.
     """
     items: list[InvoiceItemResponseDto] | None
     """Invoice items"""
@@ -1084,6 +1339,19 @@ class CreateItemResponseDto(TypedDict):
     """Unit price including VAT, computed from the price before VAT and the item's rate, rounded
     to the cent
     """
+    currency: str | None
+    """The currency the item is priced in: EUR, or another currency (USD, GBP, …) set in the FIZ
+    app. unitPrice and unitPriceWithVat are always in euros; the price in that currency is in
+    currencyUnitPrice.
+    """
+    currencyUnitPrice: float | None
+    """Unit price before VAT in the item's currency (currency). Empty on an item in euros. Can
+    only be changed in the FIZ app.
+    """
+    unitPriceRateDate: str | None
+    """The day (YYYY-MM-DD) of the ECB rate unitPrice was converted from currencyUnitPrice at.
+    Empty on an item in euros.
+    """
     unitType: (
         Literal[
             "BOX",
@@ -1131,6 +1399,66 @@ class CreateItemResponseDto(TypedDict):
     """Automatic VAT mode available"""
     isAutoVATEnabled: bool | None
     """Automatic VAT enabled"""
+
+
+class InvoiceItemDto(TypedDict):
+    id: ReadOnly[str]
+    """Item identifier"""
+    quantity: ReadOnly[float]
+    """Item quantity, from 0.001. Decimals are allowed, e.g. 0.75 for an item sold by the
+    kilogram (KILOGRAM).
+    """
+    unitPrice: NotRequired[ReadOnly[float]]
+    """Unit price before VAT for this line (optional). Overrides the item's price on this
+    document only: the catalogue item keeps its price. Send unitPrice OR unitPriceWithVat, not
+    both.
+    """
+    unitPriceWithVat: NotRequired[ReadOnly[float]]
+    """Unit price including VAT for this line (optional), instead of unitPrice. Converted to the
+    price before VAT at the line's VAT rate (the item's, or the one vatRate/vatTerritory
+    state), without rounding, so the VAT-inclusive total matches to the cent. Like unitPrice,
+    it applies to this document only. Cannot be combined with an amount discount
+    (discountType=AMOUNT), which is before VAT: use a percentage discount.
+    """
+    discountType: NotRequired[ReadOnly[Literal["AMOUNT", "PERCENT"]]]
+    """Discount type for this line (optional). Overrides the discount set on the catalogue item.
+    Applied before the invoice's global discount.
+    """
+    discountPercent: NotRequired[ReadOnly[float]]
+    """Discount percentage for this line (e.g. 10 for 10%). Requires discountType=PERCENT."""
+    discountAmount: NotRequired[ReadOnly[float]]
+    """Absolute per-unit discount amount for this line, before VAT. Requires discountType=AMOUNT."""
+    withholdingTaxEnabled: NotRequired[ReadOnly[bool]]
+    """Apply withholding tax on this line (optional). If omitted, the line follows the item
+    (withholdingTaxAvailable). With true, withholding applies to this document only, at
+    withholdingTaxPercent or, without it, the item's percentage; the type is IRS for a sole
+    trader and IRC for a company. With false, the line has no withholding. The catalogue item
+    is not changed.
+    """
+    withholdingTaxPercent: NotRequired[ReadOnly[float]]
+    """Withholding tax percentage for this line (optional, e.g. 25). Turns withholding on for the
+    line; cannot be sent with withholdingTaxEnabled=false. Applies to this document only.
+    """
+    vatRate: NotRequired[ReadOnly[Literal["EXEMPT", "INTERMEDIATE", "NORMAL", "REDUCED"]]]
+    """This line's VAT category (optional): replaces the item's on this document only; the
+    catalogue item is not changed. If omitted, the line follows the item. The rate (taxRate)
+    is derived from the category and the territory. With EXEMPT, send vatExemptionReason. Not
+    available on OSS items (ossCountry). On a line with automatic VAT, the category given
+    makes this line manual.
+    """
+    vatExemptionReason: NotRequired[ReadOnly[str]]
+    """This line's VAT exemption reason (code M01 to M99), only with vatRate=EXEMPT. Required
+    when the line becomes exempt and the item has no reason of its own. Example: M01 for
+    expenses paid in the name and on behalf of the client (art. 16(6)(c) CIVA). Takes the
+    codes FIZ offers for the document's customer and the item's type; any other code (e.g. M16
+    to a Portuguese customer, reverse charge to a customer without a NIF) is refused with 400
+    before the document is saved.
+    """
+    vatTerritory: NotRequired[ReadOnly[Literal["CONTINENTAL", "MADEIRA", "AZORES"]]]
+    """This line's VAT territory (optional): CONTINENTAL, MADEIRA or AZORES. Bills the line at
+    that territory's rate, on this document only. If omitted, the line follows the item's
+    territory.
+    """
 
 
 class CreateProposalDto(TypedDict):
@@ -1210,13 +1538,13 @@ class CreateScheduledInvoiceDto(TypedDict):
     """
     notes: NotRequired[ReadOnly[str]]
     """Invoice notes (optional)"""
+    summary: NotRequired[ReadOnly[InvoiceSummaryInputDto]]
+    """Invoice summary with global discount (optional)"""
     items: ReadOnly[list[InvoiceItemDto]]
     """List of invoice items. Each line references a catalogue item; price, discount, withholding
     and VAT can be set per line, for this document only. The example combines a taxed service
     and expenses paid on the client's behalf, exempt under M01.
     """
-    summary: NotRequired[ReadOnly[InvoiceSummaryInputDto]]
-    """Invoice summary with global discount (optional)"""
     schedule: ReadOnly[InvoiceScheduleInputDto]
     """Frequency and issuing options"""
 
@@ -1386,6 +1714,59 @@ class CreateWorkingDocumentDto(TypedDict):
     """Summary with a global discount (optional)"""
 
 
+class CustomerAdvanceDto(TypedDict):
+    id: str
+    """Invoice identifier: the advanceInvoiceId of a deduction line"""
+    number: str | None
+    """Document number"""
+    date: str | None
+    """Issue date"""
+    documentType: str | None
+    """Document type: INVOICE or INVOICE_RECEIPT"""
+    isAdvance: bool
+    """Marked as an advance invoice. false only with includeAll: an invoice the deduction will
+    mark as an advance.
+    """
+    paymentDate: str | None
+    """Payment date of the advance: the FR's own date, or the date of the FT's latest receipt or
+    recorded payment. null on an FT with no recorded payment.
+    """
+    total: float
+    """Taxable base of the document (without VAT). An advance's deducted and refunded detail:
+    advanceBalance in GET /invoices/{id}.
+    """
+    remaining: float
+    """What a final invoice can deduct now (without VAT)"""
+    byRate: list[AdvanceRateBalanceDto]
+    """What is left to deduct, per VAT rate and exemption"""
+
+
+class CustomerAdvancesPageDto(TypedDict):
+    items: list[CustomerAdvanceDto]
+    """Invoices with something left to deduct, newest first"""
+    nextOffset: float | None
+    """Send it as offset to get the next page; null when there are no more. A page may hold fewer
+    than limit documents and still have a next one.
+    """
+
+
+class CustomersControllerFindAdvancesQuery(TypedDict):
+    """Query parameters of GET /customers/{id}/advances."""
+
+    offset: NotRequired[ReadOnly[float | None]]
+    """Where to continue: the previous page's nextOffset (0 or omitted on the first page). Not a
+    number of documents to skip.
+    """
+    limit: NotRequired[ReadOnly[float | None]]
+    """Maximum number of documents per page (1 to 100)."""
+    includeAll: NotRequired[ReadOnly[bool | None]]
+    """Also include the customer's issued INVOICE and INVOICE_RECEIPT documents that are not
+    advances yet (isAdvance false) and that a final invoice can deduct, which marks them as
+    advances (needs a paid plan). Either way, only documents with something left to deduct are
+    listed.
+    """
+
+
 class CustomersControllerFindAllQuery(TypedDict):
     """Query parameters of GET /customers."""
 
@@ -1542,6 +1923,18 @@ class ErrorResponseDto(TypedDict):
     was registered; you may repeat the request once the cause is fixed); UNKNOWN if there was
     no answer from the AT, and the AT may have accepted the request. Without atOutcome, treat
     the outcome as unknown.
+    """
+    invoiceNumber: NotRequired[str]
+    """Number of the invoice that caused the refusal, when the request covers several (for
+    example POST /invoices/pay).
+    """
+    receiptNumber: NotRequired[str]
+    """Number of the already issued receipt the refusal is about (MULTI_RECEIPT_UNFINISHED,
+    MULTI_RECEIPT_PAYMENT_NOT_RECORDED).
+    """
+    invoiceIds: NotRequired[list[str]]
+    """With MULTI_RECEIPT_UNFINISHED: the invoices of that receipt. Send exactly these to POST
+    /invoices/pay to finish recording the payment, without issuing another receipt.
     """
     timestamp: NotRequired[str]
     """When the error happened. Present when the error comes from the invoicing system."""
@@ -1961,6 +2354,23 @@ class InvoiceListItemResponseDtoCustomer(TypedDict):
     data: InvoiceListItemResponseDtoCustomerData | None
 
 
+class InvoiceListItemResponseDtoDocumentCurrency(TypedDict):
+    """The currency the document was issued in for the customer, when it is not the euro (USD,
+    GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments
+    are always in euros; this block carries the document’s currency, the total in it and the
+    exchange rate. Absent on a document in euros.
+    """
+
+    currency: str
+    """ISO 4217 code of the document’s currency."""
+    total: float | None
+    """The document total in that currency: what the customer pays; on a receipt, the amount of
+    the payment it records.
+    """
+    exchangeRate: float | None
+    """Units of the currency per 1 EUR. Fixed at issue; on a draft, the current rate."""
+
+
 class InvoiceListItemResponseDtoOnlinePaymentMultibanco(TypedDict):
     """The Multibanco reference, the same one printed on the PDF. Null when there is none, it
     expired, or it no longer matches what is owed (for example after a partial payment).
@@ -2016,9 +2426,13 @@ class InvoiceListItemResponseDto(TypedDict):
     """
     dueDate: str | None
     currency: str | None
+    """The currency of the document’s amounts: always EUR, the fiscal currency. A document issued
+    to the customer in another currency names it in documentCurrency.
+    """
     parentInvoiceId: str | None
     """The invoice that spawned this document. Populated on receipts, credit notes and debit
-    notes; null on an invoice.
+    notes; null on an invoice. On a receipt of several invoices it is the first one; GET
+    /invoices/{id} lists them all in settledInvoices.
     """
     parentInvoiceNumber: str | None
     """Number of the originating invoice"""
@@ -2028,6 +2442,10 @@ class InvoiceListItemResponseDto(TypedDict):
     """Document type of the originating invoice"""
     scheduleTemplateId: str | None
     """Recurring invoice that issued this document. Null on a manually created document."""
+    isAdvance: bool | None
+    """Advance invoice (an FT or FR recording a payment received in advance), to be deducted
+    later in a final invoice.
+    """
     summary: InvoiceListItemResponseDtoSummary | None
     customer: InvoiceListItemResponseDtoCustomer | None
     onlinePayment: InvoiceListItemResponseDtoOnlinePayment | None
@@ -2037,6 +2455,12 @@ class InvoiceListItemResponseDto(TypedDict):
     be offered. Each part can be null on its own: a company may have only the Multibanco key
     or only the gateway key. The reference and the link are created right after issuing and
     may take a few seconds to appear.
+    """
+    documentCurrency: NotRequired[InvoiceListItemResponseDtoDocumentCurrency]
+    """The currency the document was issued in for the customer, when it is not the euro (USD,
+    GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments
+    are always in euros; this block carries the document’s currency, the total in it and the
+    exchange rate. Absent on a document in euros.
     """
 
 
@@ -2076,6 +2500,23 @@ class InvoiceResponseDtoCustomerData(TypedDict):
 class InvoiceResponseDtoCustomer(TypedDict):
     ref: str | None
     data: InvoiceResponseDtoCustomerData | None
+
+
+class InvoiceResponseDtoDocumentCurrency(TypedDict):
+    """The currency the document was issued in for the customer, when it is not the euro (USD,
+    GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments
+    are always in euros; this block carries the document’s currency, the total in it and the
+    exchange rate. Absent on a document in euros.
+    """
+
+    currency: str
+    """ISO 4217 code of the document’s currency."""
+    total: float | None
+    """The document total in that currency: what the customer pays; on a receipt, the amount of
+    the payment it records.
+    """
+    exchangeRate: float | None
+    """Units of the currency per 1 EUR. Fixed at issue; on a draft, the current rate."""
 
 
 class InvoiceResponseDtoIssuerData(TypedDict):
@@ -2212,6 +2653,32 @@ class InvoiceResponseDtoSeries(TypedDict):
     name: str | None
 
 
+class InvoiceResponseDtoSettledInvoicesItemPayment(TypedDict):
+    """This invoice’s share of the payment"""
+
+    method: str | None
+    date: str | None
+    amount: float | None
+    """Amount in euros"""
+
+
+class InvoiceResponseDtoSettledInvoicesItem(TypedDict):
+    invoiceId: str
+    number: str | None
+    """Invoice number"""
+    date: str | None
+    """Invoice issue date"""
+    documentType: str
+    totalToPay: float
+    """Outstanding before this receipt, in euros: with VAT, after credit notes and earlier
+    receipts, before withholding tax
+    """
+    payment: InvoiceResponseDtoSettledInvoicesItemPayment
+    """This invoice’s share of the payment"""
+    withholdingTaxAmount: float | None
+    """Tax the customer withheld on this invoice, in euros; 0 if none"""
+
+
 class InvoiceResponseDtoSummary(TypedDict):
     amountWithoutTax: float | None
     amountWithTax: float | None
@@ -2248,6 +2715,9 @@ class InvoiceResponseDto(TypedDict):
     """
     dueDate: str | None
     currency: str | None
+    """The currency of the document’s amounts: always EUR, the fiscal currency. A document issued
+    to the customer in another currency names it in documentCurrency.
+    """
     description: str | None
     notes: str | None
     cae: str | None
@@ -2255,7 +2725,8 @@ class InvoiceResponseDto(TypedDict):
     issuedAt: str | None
     parentInvoiceId: str | None
     """The invoice that spawned this document. Populated on receipts, credit notes and debit
-    notes; null on an invoice.
+    notes; null on an invoice. On a receipt of several invoices it is the first one; GET
+    /invoices/{id} lists them all in settledInvoices.
     """
     parentInvoiceNumber: str | None
     """Number of the originating invoice"""
@@ -2263,6 +2734,11 @@ class InvoiceResponseDto(TypedDict):
     """Date of the originating invoice"""
     parentInvoiceType: str | None
     """Document type of the originating invoice"""
+    settledInvoices: list[InvoiceResponseDtoSettledInvoicesItem] | None
+    """Only on a receipt that settles several invoices (POST /invoices/pay): each invoice and its
+    share of the payment. null on any other document, including the receipt of a single
+    invoice, which is in parentInvoiceId.
+    """
     isAdvance: bool | None
     """Advance invoice (an FT or FR recording a payment received in advance), to be deducted
     later in a final invoice.
@@ -2287,6 +2763,12 @@ class InvoiceResponseDto(TypedDict):
     """
     qrCode: InvoiceResponseDtoQrCode | None
     issuer: InvoiceResponseDtoIssuer | None
+    documentCurrency: NotRequired[InvoiceResponseDtoDocumentCurrency]
+    """The currency the document was issued in for the customer, when it is not the euro (USD,
+    GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments
+    are always in euros; this block carries the document’s currency, the total in it and the
+    exchange rate. Absent on a document in euros.
+    """
 
 
 class InvoiceScheduleAutoSendEmailsResponseDto(TypedDict):
@@ -2380,15 +2862,17 @@ class InvoicesControllerFindAllQuery(TypedDict):
     toDate: NotRequired[ReadOnly[str | None]]
     """Filter up to this date (ISO 8601 with timezone)"""
     currency: NotRequired[ReadOnly[str | None]]
-    """Filter by currency"""
+    """Filter by the currency the document was issued in: EUR, or the one in
+    documentCurrency.currency (USD, GBP, …)
+    """
     description: NotRequired[ReadOnly[str | None]]
     """Filter by description"""
     notes: NotRequired[ReadOnly[str | None]]
     """Filter by notes"""
     parentInvoiceId: NotRequired[ReadOnly[str | None]]
     """Filter by the documents spawned from the given invoice (receipts, credit notes and debit
-    notes). Combine with documentType to select a single kind, e.g. the receipts issued for an
-    invoice.
+    notes). A receipt of several invoices is found by any one of them. Combine with
+    documentType to select a single kind, e.g. the receipts issued for an invoice.
     """
     scheduleTemplateId: NotRequired[ReadOnly[str | None]]
     """Filter by the documents issued by a recurring invoice (the id returned by POST
@@ -2469,7 +2953,7 @@ class ItemsControllerFindAllQuery(TypedDict):
     sort: NotRequired[ReadOnly[str | None]]
     """Sort field and order (e.g. name:asc, unitPrice:desc)"""
     search: NotRequired[ReadOnly[str | None]]
-    """Global search term"""
+    """Global search term (name, code, barcode)"""
     name: NotRequired[ReadOnly[str | None]]
     """Filter by name"""
     type: NotRequired[ReadOnly[Literal["PRODUCT", "SERVICE"] | None]]
@@ -2521,6 +3005,27 @@ class ItemsControllerFindAllQuery(TypedDict):
     """Filter by automatic VAT enabled"""
 
 
+class PaidInvoiceDto(TypedDict):
+    id: str
+    """Unique invoice identifier"""
+    number: str | None
+    """Invoice number"""
+    date: str | None
+    """Invoice issue date"""
+    status: str | None
+    """Invoice status"""
+    totalToPay: float
+    """Outstanding before this receipt, in euros: with VAT, after credit notes and earlier
+    receipts, before withholding tax
+    """
+    amount: float | None
+    """This invoice’s share of the payment, in euros"""
+    withholdingTaxAmount: float | None
+    """Tax the customer withheld on this invoice, in euros; 0 if none. amount +
+    withholdingTaxAmount = totalToPay.
+    """
+
+
 class PayInvoiceDto(TypedDict):
     method: ReadOnly[
         Literal["cash", "card", "bankTransfer", "mbWay", "multibanco", "spin", "other"]
@@ -2529,8 +3034,9 @@ class PayInvoiceDto(TypedDict):
     date: ReadOnly[str]
     """Payment date"""
     amount: NotRequired[ReadOnly[float]]
-    """Amount paid (optional). When omitted, the full outstanding balance is settled. Minimum
-    0.01, at most two decimal places.
+    """Amount paid in euros (optional), also on a document issued in another currency
+    (documentCurrency). When omitted, the full outstanding balance is settled. Minimum 0.01,
+    at most two decimal places.
     """
 
 
@@ -2616,6 +3122,67 @@ class PayInvoiceResponseDto(TypedDict):
     """Invoice items"""
     syncWithAt: SyncWithAtDto | None
     """AT synchronization status"""
+
+
+class PaymentWithholding(TypedDict):
+    """Only for invoices with withholding tax: whether the customer withheld it on this payment
+    (WITHHELD) or paid the full amount (WAIVED). There is a choice only while the withholding
+    of the invoices adds up to less than €25 (CIRS art. 101-B(1)(d)); when omitted, WAIVED is
+    assumed. From €25 on, the tax is always taken as withheld and WAIVED is refused with
+    WHT_PAYMENT_WAIVER_NOT_ALLOWED. There is no choice either for a payment before 1 July 2025
+    or a final withholding: the tax is taken as withheld, and WAIVED is refused with
+    WHT_PAYMENT_WAIVER_NOT_APPLICABLE if none of the invoices allows it. Ignored on invoices
+    without withholding.
+    """
+
+
+class PayInvoicesDto(TypedDict):
+    method: ReadOnly[
+        Literal["cash", "card", "bankTransfer", "mbWay", "multibanco", "spin", "other"]
+    ]
+    """Payment method"""
+    date: ReadOnly[str]
+    """Payment date"""
+    invoiceIds: ReadOnly[list[str]]
+    """Invoices to settle, 2 to 50, all of the same customer. Each one is settled for its full
+    outstanding balance.
+    """
+    withholding: NotRequired[ReadOnly[PaymentWithholding]]
+    """Only for invoices with withholding tax: whether the customer withheld it on this payment
+    (WITHHELD) or paid the full amount (WAIVED). There is a choice only while the withholding
+    of the invoices adds up to less than €25 (CIRS art. 101-B(1)(d)); when omitted, WAIVED is
+    assumed. From €25 on, the tax is always taken as withheld and WAIVED is refused with
+    WHT_PAYMENT_WAIVER_NOT_ALLOWED. There is no choice either for a payment before 1 July 2025
+    or a final withholding: the tax is taken as withheld, and WAIVED is refused with
+    WHT_PAYMENT_WAIVER_NOT_APPLICABLE if none of the invoices allows it. Ignored on invoices
+    without withholding.
+    """
+
+
+class PayInvoicesReceiptDto(TypedDict):
+    id: str
+    """Unique receipt identifier — use it in GET /invoices/{id}/pdf"""
+    number: str | None
+    """Receipt number"""
+    atcud: str | None
+    """Unique document code (ATCUD)"""
+    documentType: str | None
+    """Document type"""
+    status: str
+    """Receipt status"""
+    date: str | None
+    """Receipt issue date"""
+    series: SeriesDto | None
+    """Receipt series"""
+    amount: float | None
+    """Amount received, in euros: the sum of `amount` over all the invoices"""
+
+
+class PayInvoicesResponseDto(TypedDict):
+    receipt: PayInvoicesReceiptDto
+    """The one receipt (RG) issued for all the invoices"""
+    invoices: list[PaidInvoiceDto]
+    """The settled invoices, by date and number, each with its share of the payment"""
 
 
 class PreviewTemplateDto(TypedDict):
@@ -2707,6 +3274,23 @@ class ProposalsControllerGetPdfQuery(TypedDict):
     """ID of the template to use"""
 
 
+class ScheduledInvoiceResponseDtoDocumentCurrency(TypedDict):
+    """The currency the document was issued in for the customer, when it is not the euro (USD,
+    GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments
+    are always in euros; this block carries the document’s currency, the total in it and the
+    exchange rate. Absent on a document in euros.
+    """
+
+    currency: str
+    """ISO 4217 code of the document’s currency."""
+    total: float | None
+    """The document total in that currency: what the customer pays; on a receipt, the amount of
+    the payment it records.
+    """
+    exchangeRate: float | None
+    """Units of the currency per 1 EUR. Fixed at issue; on a draft, the current rate."""
+
+
 class ScheduledInvoiceResponseDto(TypedDict):
     id: str
     """Schedule ID. Also the scheduleTemplateId of the documents issued from it."""
@@ -2736,6 +3320,12 @@ class ScheduledInvoiceResponseDto(TypedDict):
     """Creation date"""
     updatedAt: str | None
     """Last change date"""
+    documentCurrency: NotRequired[ScheduledInvoiceResponseDtoDocumentCurrency]
+    """The currency the document was issued in for the customer, when it is not the euro (USD,
+    GBP, …). The euro stays the fiscal currency: currency, summary, the lines and the payments
+    are always in euros; this block carries the document’s currency, the total in it and the
+    exchange rate. Absent on a document in euros.
+    """
 
 
 class ScheduledInvoicesControllerFindAllQuery(TypedDict):
@@ -3114,9 +3704,11 @@ class UpdateCustomerDto(TypedDict):
     email: NotRequired[ReadOnly[str]]
     """Customer email"""
     taxpayerNumber: NotRequired[ReadOnly[str]]
-    """Tax number (NIF)"""
-    country: NotRequired[ReadOnly[str]]
-    """Country code (ISO 3166-1 alpha-2)"""
+    """Tax number. With `country` PT it is validated as a Portuguese NIF/NIPC: 9 digits with a
+    check digit. For a foreign customer, send their `country`: the number is stored without
+    the Portuguese check. Customer without a tax number: when creating, omit the field
+    (999999990, the final consumer, is refused).
+    """
     phone: NotRequired[ReadOnly[str]]
     """Phone"""
     mobile: NotRequired[ReadOnly[str]]
@@ -3139,6 +3731,12 @@ class UpdateCustomerDto(TypedDict):
     """Description"""
     photo: NotRequired[ReadOnly[str]]
     """Photo URL"""
+    country: NotRequired[ReadOnly[str]]
+    """Country code (ISO 3166-1 alpha-2). Decides how the `taxpayerNumber` sent in the same
+    request is validated: with PT it is checked as a Portuguese NIF/NIPC. The stored number is
+    not re-checked: when changing the country, send `taxpayerNumber` too, so it is validated
+    against the new country. Omitted, the stored country is kept.
+    """
 
 
 class UpdateInvoiceDto(TypedDict):
@@ -3160,8 +3758,19 @@ class UpdateInvoiceDto(TypedDict):
     """
     notes: NotRequired[ReadOnly[str]]
     """Invoice notes (optional)"""
-    items: NotRequired[ReadOnly[list[InvoiceItemDto]]]
-    """List of invoice items"""
+    items: NotRequired[ReadOnly[list[InvoiceLineDto]]]
+    """Invoice lines. They replace all the lines of the draft, advance deductions included: to
+    keep a deduction, send it again with its item line.
+    """
+    isAdvance: NotRequired[ReadOnly[bool]]
+    """Advance invoice (optional): the document records a payment received before the goods are
+    delivered or the service is performed, to be deducted later in a final invoice of the same
+    customer with a kind ADVANCE_DEDUCTION line. INVOICE and INVOICE_RECEIPT only (another
+    type: 400 ADVANCE_NOT_ALLOWED_FOR_DOCUMENT); not on an intra-EU supply of goods (M16, 400
+    ADVANCE_NOT_ALLOWED_FOR_INTRA_EU_GOODS). Needs a paid plan (402
+    SUBSCRIPTION_FEATURE_NOT_AVAILABLE). For the AT it is an invoice like any other: nothing
+    advance-specific is reported. Refused (400) on a recurring invoice template.
+    """
     summary: NotRequired[ReadOnly[InvoiceSummaryInputDto]]
     """Invoice summary with global discount (optional)"""
     taxPointDate: NotRequired[ReadOnly[str | None]]
